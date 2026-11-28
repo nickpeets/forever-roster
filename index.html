@@ -302,7 +302,7 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
   if (i === 1) S.liveSide = 'back'; else S.liveSide = 'front';
   drawLive();
 }));
-$('copy').addEventListener('click', async () => {
+$('copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText('foreverroster.com/team/your-group'); $('copy').textContent = 'Link copied'; }
   catch { $('copy').textContent = 'Copy not available here'; }
 });
