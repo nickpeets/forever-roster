@@ -97,27 +97,27 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <div id="v0">
 <div class="wrap hero">
 <div>
-<div class="eyebrow">A keepsake for the pets we love</div>
+<div class="eyebrow">Trading cards for the pets we love</div>
 <h1>Every good pet makes the Hall of Fame.</h1>
-<p class="lead">Turn the pet you lost, or the one asleep on your couch, into a Hall of Fame card. Add their photo, nickname, superpower and favorite snack, watch the card build live, and get it delivered sealed in a case. About 10 minutes, no design skills.</p>
-<div class="row"><button class="btn primary" type="button" data-go="1">Make your card</button><button class="btn" type="button" data-go="4">Trade packs for your friends</button></div>
-<div class="small">Memorial Hall of Fame Card $29 · Trade packs for your friend group, $19 a pack</div>
+<p class="lead">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
+<div class="row"><button class="btn primary" type="button" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
+<div class="small">18-card trade packs, $19 a pack · Printed in the USA</div>
 </div>
 <div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
 </div>
 <div class="strip"><div class="wrap">
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/></svg>Thick, glossy cardstock</div>
-<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Sealed in a clear protective case</div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>A card for every pet in the group</div>
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Approve a proof first</div>
-<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/></svg>Ships in a gift-ready box</div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/></svg>Every pack in one box</div>
 </div></div>
 <section class="band wrap">
 <h2 class="center" style="font-size:38px">Why not just print a photo?</h2>
-<p class="sub center">A photo shows what they looked like. This card remembers who they were.</p>
+<p class="sub center">A photo shows what they looked like. A card shows who they were, and you can trade it.</p>
 <div class="how">
 <div class="tile"><div class="num">1</div><b>It tells their story</b><p>Nickname, superpower, favorite snack, jersey number. The little things everyone remembers.</p></div>
 <div class="tile"><div class="num">2</div><b>Done in 10 minutes</b><p>See the finished card live as you type. No designer, no waiting days for a proof.</p></div>
-<div class="tile"><div class="num">3</div><b>Arrives as a keepsake</b><p>Sealed in a clear case, gift boxed, ready to keep or hand to someone.</p></div>
+<div class="tile"><div class="num">3</div><b>Honors the ones we lost</b><p>Mark any pet as Hall of Fame and their card gets the gold memorial treatment.</p></div>
 <div class="tile"><div class="num">4</div><b>Made to trade</b><p>Collect your friends&#39; pets, make everyone&#39;s cards, and get a boxed pack for each friend.</p></div>
 </div>
 </section>
@@ -128,7 +128,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 </section>
 <section class="band wrap">
 <h2 class="center" style="font-size:38px">How it works</h2>
-<p class="sub center">Five easy steps. About ten minutes on your end.</p>
+<p class="sub center">Five easy steps. A few minutes per pet.</p>
 <div class="how" id="how"></div>
 </section>
 <section class="band wrap">
@@ -138,10 +138,10 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 </section>
 <div class="wrap duo">
 <div class="panel"><h2>What's in the box</h2><ul>
-<li>Your custom card, front and back, standard 2.5 × 3.5 in trading-card size</li>
-<li>A clear protective case with a printed name label</li>
-<li>Or skip the case: boxed trade packs of 18 or 36 cards for your whole friend group</li>
-<li>A gift-ready box</li></ul></div>
+<li>One boxed deck per friend: 18 cards, or 36 with doubles to trade</li>
+<li>Every pet in your group, front and back, standard 2.5 × 3.5 in trading-card size</li>
+<li>Thick, glossy, rounded-corner cardstock</li>
+<li>All the packs ship together in one box to you</li></ul></div>
 <div class="panel dark"><div class="eyebrow" style="color:#D9A93B">Trade packs</div><h2>Make a set with your friends</h2><p style="margin:0">Collect everyone&#39;s pet photos, make all the cards here, and order a boxed pack for each friend. One order, one box, then start trading.</p><div><button class="btn gold" type="button" data-go="4">See trade packs</button></div></div>
 </div>
 </div>
@@ -177,7 +177,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <div id="v3" class="wrap proof" hidden>
 <div class="eyebrow">Step 3 of 4 · your proof</div>
 <h2 id="proofTitle"></h2>
-<p style="margin:0;color:var(--muted);max-width:560px">This is how it will print and how it'll look in the case. Nothing prints until you approve it.</p>
+<p style="margin:0;color:var(--muted);max-width:560px">This is how it will print. Nothing prints until you approve it.</p>
 <div class="roster" id="proof"></div>
 <p class="small" id="dlNote" role="status">Print files: 2.5 × 3.5 in at 300 dpi, with 1/8 in bleed (825 × 1125 px), front and back as PNG.</p>
 <div class="row" style="justify-content:center"><button class="btn" type="button" id="dlFiles">Download print files</button><button class="btn" type="button" data-go="2">Make changes</button><button class="btn primary" type="button" id="approve">Approve proof</button></div>
@@ -185,14 +185,13 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 
 <div id="v4" class="wrap" style="padding-block:40px 64px" hidden>
 <div class="eyebrow">Step 4 of 4</div>
-<h2 style="font-size:38px;margin:6px 0 22px">Choose what to order</h2>
+<h2 style="font-size:38px;margin:6px 0 22px">Choose your pack</h2>
 <div class="packs">
-<div class="pack pop"><div class="eyebrow" style="color:var(--blue)">Memorial keepsake</div><b style="font-size:18px">Hall of Fame Card</b><p>One card sealed in a clear magnetic case, gift boxed. The way to honor a pet, or send as a sympathy gift.</p><div class="price">$29</div><p>+ $6.99 shipping</p><button class="btn primary" type="button" data-buy="keepsake">Buy this card</button></div>
-<div class="pack"><div class="eyebrow">For trading</div><b style="font-size:18px">Trade Pack · 18 cards</b><p>One boxed deck with up to 18 different pets, one card each. Made for trading and carrying around.</p><div class="price">$19 / pack</div><p>One pack per friend · + $7.99 shipping per order</p><button class="btn" type="button" data-pack="trade18">Build your pack</button></div>
+<div class="pack pop"><div class="eyebrow" style="color:var(--blue)">Most popular</div><b style="font-size:18px">Trade Pack · 18 cards</b><p>One boxed deck with up to 18 different pets, one card each. Made for trading and carrying around.</p><div class="price">$19 / pack</div><p>One pack per friend · + $7.99 shipping per order</p><button class="btn primary" type="button" data-pack="trade18">Build your pack</button></div>
 <div class="pack"><div class="eyebrow">For trading</div><b style="font-size:18px">Double Pack · 36 cards</b><p>Every pet twice, so there are doubles to trade.</p><div class="price">$29 / pack</div><p>One pack per friend · + $7.99 shipping per order</p><button class="btn" type="button" data-pack="trade36">Build your pack</button></div>
 <div class="pack dark" id="team"><b style="font-size:18px">How trade packs work</b><p>1. Collect your friends&#39; pet photos.<br>2. Make a card for each pet here.<br>3. Pick how many packs, pay once.<br>4. Every pack arrives in one box. Hand them out and start trading.</p></div>
 </div>
-<p class="small" style="margin-top:18px">Made to order. Most orders arrive in 2 to 3 weeks. Secure checkout by Stripe.</p><p class="small" id="buyNote" role="status"></p>
+<p class="small" style="margin-top:18px">Made to order in the USA. Most orders arrive in 2 to 4 weeks. Secure checkout by Stripe.</p><p class="small" id="buyNote" role="status"></p>
 <button class="btn" type="button" data-go="3">Back to proof</button>
 </div>
 
@@ -265,14 +264,14 @@ const samples = [
   ['Memorial edition · any team color', { ...S, name: 'Peanut', nickname: 'The Blep', number: '04', years: '2011 – 2024', position: 'Head of Security', breed: 'French bulldog', team: '#B23A2E', memorial: true, photo1: 'https://images.unsplash.com/photo-1670394133525-96fc5d1b1cb8?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }]
 ];
 const $ = (id) => document.getElementById(id);
-$('roster').innerHTML = samples.map(([cap, c]) => `<figure>${slab(c, 'front')}<figcaption>${cap}</figcaption></figure>`).join('');
-$('both').innerHTML = ['front', 'back'].map(s => `<figure>${slab(S, s)}<figcaption>${s === 'front' ? 'Front' : 'Back'}</figcaption></figure>`).join('');
+$('roster').innerHTML = samples.map(([cap, c]) => `<figure>${card(c, 'front')}<figcaption>${cap}</figcaption></figure>`).join('');
+$('both').innerHTML = ['front', 'back'].map(s => `<figure>${card(S, s)}<figcaption>${s === 'front' ? 'Front' : 'Back'}</figcaption></figure>`).join('');
 $('how').innerHTML = [
   ['Upload a photo', 'One for the front, and an optional second for the back.'],
   ['Fill in the stats', 'Name, breed, jersey number, superpower, favorite toy.'],
   ['Approve your proof', 'See the front and back exactly as they will print.'],
-  ['We print and case it', 'Thick glossy card, sealed in a clear protective case.'],
-  ['It ships to you', 'Packed in a gift box, ready to keep or give.']
+  ['Add the whole group', 'Repeat for every pet, up to 18 per pack.'],
+  ['We print and ship', 'One boxed deck per friend, all in one box to you.']
 ].map(([t, b], i) => `<div class="tile"><div class="num">${i + 1}</div><b>${t}</b><p>${b}</p></div>`).join('');
 const F = [['name','Name'],['nickname','Nickname'],['number','Jersey #'],['breed','Breed'],['years','Seasons (years)'],['position','Position'],['toy','Favorite toy'],['snack','Favorite snack'],['tagline','Tagline']];
 const POS = ['Couch Captain','Squirrel Catcher','Head of Security','Lap Warmer','Snack Inspector','Mailman Heckler'];
@@ -301,10 +300,10 @@ function show() {
   $('v0').hidden = n !== 0; $('vBuild').hidden = !(n === 1 || n === 2);
   $('v1').hidden = n !== 1; $('v2').hidden = n !== 2; $('v3').hidden = n !== 3; $('v4').hidden = n !== 4; $('v5').hidden = n !== 5; $('v6').hidden = n !== 6;
   if (n === 5) drawPack();
-  $('approve').textContent = S.mode === 'pack' ? (S.editing >= 0 ? 'Save to pack' : 'Add to pack') : 'Approve proof';
-  if (n === 0) $('heroCard').innerHTML = slab(S, S.heroSide);
+  $('approve').textContent = S.mode === 'pack' ? (S.editing >= 0 ? 'Save to pack' : 'Add to pack') : 'Approve and start a pack';
+  if (n === 0) $('heroCard').innerHTML = card(S, S.heroSide);
   if (n === 1 || n === 2) { drawChoices(); drawLive(); }
-  if (n === 3) { $('proofTitle').textContent = `Here's ${S.name}'s card`; $('proof').innerHTML = ['front', 'back'].map(s => `<figure>${slab(S, s)}<figcaption>${s.toUpperCase()}</figcaption></figure>`).join(''); }
+  if (n === 3) { $('proofTitle').textContent = `Here's ${S.name}'s card`; $('proof').innerHTML = ['front', 'back'].map(s => `<figure>${card(S, s)}<figcaption>${s.toUpperCase()}</figcaption></figure>`).join(''); }
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', (e) => {
@@ -316,7 +315,7 @@ $('next').addEventListener('click', () => { S.step = Math.min(S.step + 1, 3); sh
 $('back').addEventListener('click', () => { S.step = S.mode === 'pack' && S.step === 1 ? 5 : Math.max(S.step - 1, 0); show(); });
 $('heroFlip').addEventListener('click', () => flip($('heroCard'), () => {
   S.heroSide = S.heroSide === 'front' ? 'back' : 'front';
-  $('heroCard').innerHTML = slab(S, S.heroSide);
+  $('heroCard').innerHTML = card(S, S.heroSide);
   $('heroFlip').textContent = S.heroSide === 'front' ? 'See the back' : 'See the front';
 }));
 $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide = S.liveSide === 'front' ? 'back' : 'front'; drawLive(); }));
@@ -331,12 +330,11 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
 
 const CONFIG = {
   // Stripe Payment Link URLs (customer picks pack quantity on Stripe's page).
-  checkout: { keepsake: 'https://buy.stripe.com/test_9B6aEXdt7aJSbwu1Dv5AQ00', trade18: 'https://buy.stripe.com/test_5kQ4gzbkZ19idECci95AQ01', trade36: 'https://buy.stripe.com/test_aFa8wP74J19i5865TL5AQ02' },
+  checkout: { trade18: 'https://buy.stripe.com/test_5kQ4gzbkZ19idECci95AQ01', trade36: 'https://buy.stripe.com/test_aFa8wP74J19i5865TL5AQ02' },
   // Upload endpoint (Supabase Edge Function) that saves print files to a private bucket.
   upload: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-upload'
 };
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-buy]'); if (b) { checkout('keepsake', [S], $('buyNote')); return; }
   const pk = e.target.closest('[data-pack]'); if (pk) { startPack(pk.dataset.pack); return; }
   const pt = e.target.closest('[data-ptype]'); if (pt) { P.type = pt.dataset.ptype; saveP(); drawPack(); return; }
   const ed = e.target.closest('[data-edit]'); if (ed) { editPet(+ed.dataset.edit); return; }
@@ -344,7 +342,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#addPet')) editPet(-1);
 });
 $('approve').addEventListener('click', () => {
-  if (S.mode !== 'pack') { S.step = 4; show(); return; }
+  if (S.mode !== 'pack') { startPack(P.type); return; }
   if (!S.name.trim() || !S.photo1) { $('dlNote').textContent = 'Add a name and a front photo before adding this pet to the pack.'; return; }
   const c = petOf(S);
   if (S.editing >= 0 && S.editing < P.pets.length) P.pets[S.editing] = c; else P.pets.push(c);
@@ -401,7 +399,6 @@ function shrink(file) {
 async function checkout(kind, pets, note) {
   const pay = CONFIG.checkout[kind];
   if (!CONFIG.upload || !pay) { note.textContent = 'Checkout opens soon.'; return; }
-  if (kind === 'keepsake' && !(S.photo1 || '').startsWith('data:')) { note.textContent = 'Upload your pet\'s photo first (step 1), then come back here.'; return; }
   const id = 'FR-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
   const put = (path, body, type) => fetch(`${CONFIG.upload}?order=${id}&file=${path}`, { method: 'POST', headers: { 'Content-Type': type }, body }).then(r => { if (!r.ok) throw new Error(r.status); });
   try {
