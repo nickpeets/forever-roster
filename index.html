@@ -332,8 +332,8 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
 const CONFIG = {
   // Stripe Payment Link URLs (customer picks pack quantity on Stripe's page).
   checkout: { keepsake: '', trade18: '', trade36: '' },
-  // Supabase storage for print files: anon key can only upload, never read.
-  supabase: { url: '', key: '', bucket: 'forever-roster-orders' }
+  // Upload endpoint (Supabase Edge Function) that saves print files to a private bucket.
+  upload: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-upload'
 };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-buy]'); if (b) { checkout('keepsake', [S], $('buyNote')); return; }
@@ -399,11 +399,11 @@ function shrink(file) {
 
 // ----- checkout: save print files, then pay on Stripe -----
 async function checkout(kind, pets, note) {
-  const sb = CONFIG.supabase, pay = CONFIG.checkout[kind];
-  if (!sb.url || !pay) { note.textContent = 'Checkout opens soon.'; return; }
+  const pay = CONFIG.checkout[kind];
+  if (!CONFIG.upload || !pay) { note.textContent = 'Checkout opens soon.'; return; }
   if (kind === 'keepsake' && !(S.photo1 || '').startsWith('data:')) { note.textContent = 'Upload your pet\'s photo first (step 1), then come back here.'; return; }
   const id = 'FR-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-  const put = (path, body, type) => fetch(`${sb.url}/storage/v1/object/${sb.bucket}/${id}/${path}`, { method: 'POST', headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}`, 'Content-Type': type, 'x-upsert': 'false' }, body }).then(r => { if (!r.ok) throw new Error(r.status); });
+  const put = (path, body, type) => fetch(`${CONFIG.upload}?order=${id}&file=${path}`, { method: 'POST', headers: { 'Content-Type': type }, body }).then(r => { if (!r.ok) throw new Error(r.status); });
   try {
     for (let i = 0; i < pets.length; i++) {
       note.textContent = `Saving print files ${i + 1} of ${pets.length}…`;
