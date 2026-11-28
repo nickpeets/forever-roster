@@ -493,7 +493,11 @@ $('dlFiles').addEventListener('click', async () => {
   } catch (err) { note.textContent = 'Could not make the files in this browser. Try Chrome on a computer.'; }
 });
 const paid = new URLSearchParams(location.search).get('paid');
-if (paid) { S.step = 6; let last = ''; try { last = localStorage.getItem('fr-last') || ''; } catch {} $('orderNo').textContent = last || 'in your email receipt'; P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
+if (paid) {
+  S.step = 6; let last = ''; try { last = localStorage.getItem('fr-last') || ''; localStorage.removeItem('fr-last'); } catch {}
+  $('orderNo').textContent = last || 'in your email receipt';
+  // Link the Stripe payment to the order folder so fulfillment can match them.
+  if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();
 loadP().then((d) => { if (d && !paid) { P.type = d.type || 'trade18'; P.pets = d.pets || []; if (S.step === 5) drawPack(); } });
 }
