@@ -3,7 +3,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const ORIGINS = ["https://nickpeets.github.io", "http://localhost:8765"];
+const ORIGINS = ["https://foreverrostercards.com", "https://www.foreverrostercards.com", "https://nickpeets.github.io", "http://localhost:8765"];
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? "";
