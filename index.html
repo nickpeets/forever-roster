@@ -411,13 +411,48 @@ function shrink(file) {
 }
 
 // ----- checkout: save print files, then pay on Stripe -----
+// Builds the deck as a PDF in the browser: one card per page, faces first, then backs, at the printer's card size.
+// Each pet is rendered once and reused on every page it appears on, so repeated cards add almost nothing to the file.
+async function deckPdf(pets, size, tick) {
+  const enc = new TextEncoder(), chunks = [], offs = []; let len = 0, n = 3, done = 0;
+  const push = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+  const obj = (num, body, stream) => { offs[num] = len; push(`${num} 0 obj\n${body}\n`); if (stream) { push('stream\n'); push(stream); push('\nendstream\n'); } push('endobj\n'); };
+  const W = +(PR.w / PR.dpi * 72).toFixed(2), H = +(PR.h / PR.dpi * 72).toFixed(2), img = [];
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  for (let p = 0; p < pets.length; p++) { img[p] = {};
+    for (const side of ['front', 'back']) {
+      tick(++done, pets.length * 2);
+      const cv = await renderSide(pets[p], side);
+      const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.95))).arrayBuffer());
+      obj(n, `<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+      img[p][side] = n++;
+    } }
+  const kids = [], draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+  for (const side of ['front', 'back']) for (let i = 0; i < size; i++) {
+    obj(n, `<< /Length ${draw.length} >>`, draw);
+    obj(n + 1, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${img[i % pets.length][side]} 0 R >> >> /Contents ${n} 0 R >>`);
+    kids.push(n + 1); n += 2;
+  }
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  const xref = len; push(`xref\n0 ${n}\n0000000000 65535 f \n`);
+  for (let i = 1; i < n; i++) push(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
 async function checkout(kind, pets, note) {
   const pay = CONFIG.checkout[kind];
   if (!CONFIG.upload || !pay) { note.textContent = 'Checkout opens soon.'; return; }
   const id = 'FR-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
   const put = (path, body, type) => fetch(`${CONFIG.upload}?order=${id}&file=${path}`, { method: 'POST', headers: { 'Content-Type': type }, body }).then(r => { if (!r.ok) throw new Error(r.status); });
   try {
-    for (let i = 0; i < pets.length; i++) {
+    if (PR.id === 'spod') {
+      // SuperiorPOD prints from one PDF per deck: all faces, then all backs.
+      const pdf = await deckPdf(pets, kind === 'trade36' ? 36 : 18, (i, n) => { note.textContent = `Preparing your cards ${i} of ${n}…`; });
+      note.textContent = 'Saving your print file…';
+      const link = await fetch(`${CONFIG.upload}?order=${id}&file=deck.pdf&sign=1`, { method: 'POST' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      const up = await fetch(link.url, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: pdf }); if (!up.ok) throw new Error(up.status);
+    } else for (let i = 0; i < pets.length; i++) {
       note.textContent = `Saving print files ${i + 1} of ${pets.length}…`;
       const slug = String(i + 1).padStart(2, '0') + '-' + (pets[i].name || 'pet').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       for (const side of ['front', 'back']) {

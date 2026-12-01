@@ -1,5 +1,6 @@
 // Forever Roster: saves an order's print files to the private "forever-roster-orders" bucket.
-// Deployed with "Verify JWT" off; uploads only accepts order-shaped names, PNG/JSON, under 8 MB.
+// Deployed with "Verify JWT" off; uploads only accept order-shaped names; PNG/JSON under 8 MB pass through here,
+// and the deck PDF goes straight to storage through a one-time signed link.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -24,7 +25,14 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const order = url.searchParams.get("order") ?? "";
   const file = url.searchParams.get("file") ?? "";
-  if (!/^FR-\d{6}-[A-Z0-9]{5}$/.test(order) || !/^[a-z0-9-]{1,80}\.(png|json)$/.test(file)) return reply("bad name", 400);
+  if (!/^FR-\d{6}-[A-Z0-9]{5}$/.test(order) || !/^[a-z0-9-]{1,80}\.(png|json|pdf)$/.test(file)) return reply("bad name", 400);
+
+  // The deck PDF is too big to pass through this function, so the browser gets a one-time link and uploads it straight to storage.
+  if (url.searchParams.get("sign") === "1") {
+    const { data, error } = await sb.storage.from("forever-roster-orders").createSignedUploadUrl(`${order}/${file}`);
+    if (error) return reply(error.message, 500);
+    return new Response(JSON.stringify({ url: data.signedUrl }), { headers: { ...cors, "content-type": "application/json" } });
+  }
 
   const body = new Uint8Array(await req.arrayBuffer());
   if (body.length === 0 || body.length > 8_000_000) return reply("bad size", 413);
