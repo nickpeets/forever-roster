@@ -80,7 +80,33 @@ label.f input,label.f select,label.f textarea{min-height:44px;padding:8px 12px;b
 .small{font-size:13px;color:var(--muted)}
 footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-top:32px}
 [hidden]{display:none!important}
-@media(max-width:600px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.builder aside{position:static;order:-1}.hero{padding-top:28px}}
+.swipe{display:none}
+@media(max-width:600px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.builder aside{position:static;order:-1}
+.wrap{padding:0 16px}
+header .wrap{gap:4px;padding-block:8px}.logo{font-size:19px;min-height:36px}
+nav{flex-wrap:nowrap;gap:4px;overflow-x:auto;width:calc(100% + 32px);margin-inline:-16px;padding:2px 16px 4px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+.pill{flex:1 0 auto;min-height:36px;padding:0 8px;font-size:12px}
+.hero{padding-block:20px 24px;gap:14px;flex-direction:column;align-items:stretch}
+.hero>div:first-child{display:contents}.hero>div:last-child{order:2;flex:none;gap:10px}
+.hero .eyebrow{order:0}.hero h1{order:1;font-size:33px}.hero .lead{order:3;font-size:16px}.hero .row{order:4}.hero .small{order:5;text-align:center}
+.hero .row .btn{flex:1 1 100%}
+#heroCard,#live{zoom:.8}
+.strip .wrap{grid-template-columns:1fr 1fr;gap:10px 12px;padding-block:14px;font-size:12.5px}.strip div{gap:8px;align-items:flex-start;line-height:1.3}.strip svg{flex:none;width:18px;height:18px}
+section.band{padding-block:36px 4px}section.band>h2,#v4>h2,#v5>h2,#v6>h2{font-size:29px!important}.sub{margin:6px 0 18px}
+.how{grid-template-columns:1fr;gap:10px}
+.tile{display:grid;grid-template-columns:40px 1fr;column-gap:14px;row-gap:2px;padding:14px 16px;align-items:start}.tile .num{grid-row:span 2;width:40px;height:40px;font-size:18px}
+#roster,#both{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:14px;margin-inline:-16px;padding:6px 16px 14px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+#roster::-webkit-scrollbar,#both::-webkit-scrollbar{display:none}
+#roster figure,#both figure{flex:none;scroll-snap-align:center;font-size:13px;gap:8px}#roster figure>div:first-child,#both figure>div:first-child{zoom:.86}
+.swipe{display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.duo{padding-block:36px;gap:14px}.panel{padding:20px}.panel h2{font-size:24px}.panel ul{line-height:1.6}
+.builder{padding-block:20px 40px;gap:18px}.builder h2{font-size:27px}.builder aside{flex:none;width:100%;gap:8px}
+.builder>div:first-child>.row .btn,#v5 .row .btn{flex:1}
+.proof{padding-block:24px 40px;gap:16px}.proof h2{font-size:29px}.proof .row .btn{flex:1 1 100%}
+#proof{gap:18px}
+#v4,#v5,#v6{padding-block:24px 40px!important}
+.packgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;justify-items:center}
+footer{padding:20px 0}}
 .packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:14px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px}.pcard .mini{width:168px;height:235px;overflow:hidden}.pcard .mini>div{transform:scale(.6);transform-origin:0 0}
 .pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}
@@ -125,6 +151,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <h2 class="center" style="font-size:38px">Front and back</h2>
 <p class="sub center">The photo and name on the front. Stats, superpower and a second photo on the back.</p>
 <div class="roster" id="both"></div>
+<span class="swipe" aria-hidden="true">Swipe to see more →</span>
 </section>
 <section class="band wrap">
 <h2 class="center" style="font-size:38px">How it works</h2>
@@ -135,6 +162,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <h2 class="center" style="font-size:38px">Meet the roster</h2>
 <p class="sub center">Real pets from friends, plus a few ringers. Yours uses your own photo.</p>
 <div class="roster" id="roster"></div>
+<span class="swipe" aria-hidden="true">Swipe to see more →</span>
 </section>
 <div class="wrap duo">
 <div class="panel"><h2>What's in the box</h2><ul>
