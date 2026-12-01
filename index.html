@@ -80,27 +80,28 @@ label.f input,label.f select,label.f textarea{min-height:44px;padding:8px 12px;b
 .small{font-size:13px;color:var(--muted)}
 footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-top:32px}
 [hidden]{display:none!important}
-.swipe{display:none}
+.swipe,.mb{display:none}
 @media(max-width:600px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.builder aside{position:static;order:-1}
 .wrap{padding:0 16px}
-header .wrap{gap:4px;padding-block:8px}.logo{font-size:19px;min-height:36px}
+body{font-size:17px}.dk{display:none}.mb{display:block}
+header .wrap{gap:6px;padding-block:12px 8px;flex-direction:column;align-items:center}.logo{font-size:27px;min-height:40px}.logo svg{width:32px;height:32px}
 nav{flex-wrap:nowrap;gap:4px;overflow-x:auto;width:calc(100% + 32px);margin-inline:-16px;padding:2px 16px 4px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-.pill{flex:1 0 auto;min-height:36px;padding:0 8px;font-size:12px}
+.pill{flex:1 0 auto;min-height:40px;padding:0 8px;font-size:13px}
 .hero{padding-block:20px 24px;gap:14px;flex-direction:column;align-items:stretch}
 .hero>div:first-child{display:contents}.hero>div:last-child{order:2;flex:none;gap:10px}
-.hero .eyebrow{order:0}.hero h1{order:1;font-size:33px}.hero .lead{order:3;font-size:16px}.hero .row{order:4}.hero .small{order:5;text-align:center}
+.hero{text-align:center}.hero .eyebrow{order:0;font-size:15px}.hero h1{order:1;font-size:38px}.hero .lead{order:3;font-size:19px;line-height:1.45}.btn{font-size:17px;min-height:54px}.small{font-size:14.5px}.chip{font-size:15px}.eyebrow{font-size:14.5px}.hero .row{order:4}.hero .small{order:5;text-align:center}
 .hero .row .btn{flex:1 1 100%}
 #heroCard,#live{zoom:.8}
-.strip .wrap{grid-template-columns:1fr 1fr;gap:10px 12px;padding-block:14px;font-size:12.5px}.strip div{gap:8px;align-items:flex-start;line-height:1.3}.strip svg{flex:none;width:18px;height:18px}
-section.band{padding-block:36px 4px}section.band>h2,#v4>h2,#v5>h2,#v6>h2{font-size:29px!important}.sub{margin:6px 0 18px}
+.strip .wrap{grid-template-columns:1fr 1fr;gap:12px 12px;padding-block:16px;font-size:14.5px}.strip div{gap:8px;align-items:flex-start;line-height:1.3}.strip svg{flex:none;width:18px;height:18px}
+section.band{padding-block:36px 4px}section.band>h2{font-size:32px!important;margin-bottom:18px}#v4>h2,#v5>h2,#v6>h2{font-size:30px!important}.sub{display:none}
 .how{grid-template-columns:1fr;gap:10px}
-.tile{display:grid;grid-template-columns:40px 1fr;column-gap:14px;row-gap:2px;padding:14px 16px;align-items:start}.tile .num{grid-row:span 2;width:40px;height:40px;font-size:18px}
+.tile{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:12px 16px;align-items:center;font-size:19px}.tile p{display:none}
 #roster,#both{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:14px;margin-inline:-16px;padding:6px 16px 14px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
 #roster::-webkit-scrollbar,#both::-webkit-scrollbar{display:none}
-#roster figure,#both figure{flex:none;scroll-snap-align:center;font-size:13px;gap:8px}#roster figure>div:first-child,#both figure>div:first-child{zoom:.86}
-.swipe{display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
-.duo{padding-block:36px;gap:14px}.panel{padding:20px}.panel h2{font-size:24px}.panel ul{line-height:1.6}
-.builder{padding-block:20px 40px;gap:18px}.builder h2{font-size:27px}.builder aside{flex:none;width:100%;gap:8px}
+#roster figure,#both figure{flex:none;scroll-snap-align:center;font-size:15px;gap:8px}#roster figure>div:first-child,#both figure>div:first-child{zoom:.86}
+.swipe{display:block;text-align:center;font-size:14.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.duo{padding-block:36px;gap:14px}.panel{padding:22px}.panel h2{font-size:27px}.panel ul{line-height:1.5;font-size:17px}.panel li+li{margin-top:8px}
+.builder{padding-block:20px 40px;gap:18px}.builder h2{font-size:30px}label.f{font-size:15px}label.f input,label.f select,label.f textarea{font-size:17px;min-height:50px;padding:8px 10px}#fields label:last-child{grid-column:1/-1}.drop b{font-size:18px}.drop span,.note,.pack p{font-size:16px}.pack b{font-size:20px!important}.builder aside{flex:none;width:100%;gap:8px}
 .builder>div:first-child>.row .btn,#v5 .row .btn{flex:1}
 .proof{padding-block:24px 40px;gap:16px}.proof h2{font-size:29px}.proof .row .btn{flex:1 1 100%}
 #proof{gap:18px}
@@ -125,7 +126,8 @@ footer{padding:20px 0}}
 <div>
 <div class="eyebrow">Trading cards for the pets we love</div>
 <h1>Every good pet makes the Hall of Fame.</h1>
-<p class="lead">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
+<p class="lead mb">Upload a photo, add their stats, and get a boxed pack of cards to keep and trade.</p>
+<p class="lead dk">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
 <div class="row"><button class="btn primary" type="button" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
 <div class="small">18-card trade packs, $19 a pack · Printed in the USA</div>
 </div>
@@ -170,7 +172,7 @@ footer{padding:20px 0}}
 <li>Every pet in your group, front and back, standard 2.5 × 3.5 in trading-card size</li>
 <li>Thick, glossy, rounded-corner cardstock</li>
 <li>All the packs ship together in one box to you</li></ul></div>
-<div class="panel dark"><div class="eyebrow" style="color:#D9A93B">Trade packs</div><h2>Make a set with your friends</h2><p style="margin:0">Collect everyone&#39;s pet photos, make all the cards here, and order a boxed pack for each friend. One order, one box, then start trading.</p><div><button class="btn gold" type="button" data-go="4">See trade packs</button></div></div>
+<div class="panel dark"><div class="eyebrow" style="color:#D9A93B">Trade packs</div><h2>Make a set with your friends</h2><p style="margin:0" class="dk">Collect everyone&#39;s pet photos, make all the cards here, and order a boxed pack for each friend. One order, one box, then start trading.</p><div><button class="btn gold" type="button" data-go="4">See trade packs</button></div></div>
 </div>
 </div>
 
