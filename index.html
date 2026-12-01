@@ -152,7 +152,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <div class="eyebrow">Step 1 of 4</div>
 <h2 style="margin:6px 0 14px">Who's going on the card?</h2>
 <div class="row" id="who"></div>
-<p class="small">Memorial cards get a gold border, a Pet Hall of Fame label, and "In loving memory" on the back.</p>
+<p class="small">Memorial cards get a gold border, a Hall of Fame label, and "In loving memory" on the back.</p>
 <h3 style="font-size:24px;margin:18px 0 12px">Upload 1 or 2 photos</h3>
 <div class="grid2">
 <label class="drop"><b>Photo 1 · front</b><span>The big photo on the front.</span><input type="file" accept="image/*" id="p1"></label>
@@ -245,7 +245,7 @@ function card(c, side) {
   }
   const art = c.photo1 ? `<img src="${c.photo1}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;display:block">` : (c.art === 'cat' ? catSVG(c) : dogSVG(c));
   return `<div style="${outer}"><div style="height:374px;border-radius:9px;background:${t};padding:8px;display:flex;flex-direction:column;gap:7px">
-<div style="display:flex;justify-content:space-between;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em"><span>FOREVER ROSTER</span><span>${m ? 'PET HALL OF FAME' : 'ACTIVE ROSTER'}</span></div>
+<div style="display:flex;justify-content:space-between;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em"><span>FOREVER ROSTER</span><span>${m ? 'HALL OF FAME' : 'ACTIVE ROSTER'}</span></div>
 <div style="flex:1;min-height:0;border-radius:6px;overflow:hidden;background:${c.artBg}">${art}</div>
 <div style="background:#fff;border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><div style="font-family:'Alfa Slab One',serif;font-size:21px;line-height:1.05">${esc(c.name)}</div><div style="font-size:11px;color:#4A5568;margin-top:3px;font-weight:600">${esc(c.position)} · ${esc(c.breed)}</div></div><div style="font-family:'Alfa Slab One',serif;font-size:26px;color:${t};line-height:1;flex-shrink:0">#${esc(c.number)}</div></div></div></div>`;
 }
@@ -466,7 +466,7 @@ async function renderSide(c, side) {
     rr(ctx, 9, 9, 262, 374, 9); ctx.fillStyle = t; ctx.fill();
     ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11px Inter, sans-serif'; ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left'; ctx.fillText('FOREVER ROSTER', 17, 27);
-    ctx.textAlign = 'right'; ctx.fillText(c.memorial ? 'PET HALL OF FAME' : 'ACTIVE ROSTER', 263, 27);
+    ctx.textAlign = 'right'; ctx.fillText(c.memorial ? 'HALL OF FAME' : 'ACTIVE ROSTER', 263, 27);
     const img = await loadImg(c.photo1);
     ctx.save(); rr(ctx, 17, 35, 246, 283, 6); ctx.clip(); ctx.fillStyle = c.artBg || '#E9E4D8'; ctx.fillRect(17, 35, 246, 283);
     if (img) cover(ctx, img, 17, 35, 246, 283); ctx.restore();
