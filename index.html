@@ -164,7 +164,7 @@ footer{background:var(--ink);color:#D3DAE5;font-size:14px;padding:28px 0;margin-
 <div class="eyebrow">Step 2 of 4</div>
 <h2 style="margin:6px 0 14px">Fill in their stats</h2>
 <div class="grid3" id="fields"></div>
-<label class="f" style="margin-top:12px">Superpower<textarea id="f-superpower" rows="2"></textarea></label>
+<label class="f" style="margin-top:12px">Superpower<textarea id="f-superpower" rows="2" maxlength="110"></textarea></label>
 <div class="grid3" id="stats" style="margin-top:12px"></div>
 <div style="font-size:13px;font-weight:700;margin:14px 0 8px">Team color</div>
 <div class="row" id="colors"></div>
@@ -235,10 +235,10 @@ function card(c, side) {
   if (side === 'back') {
     const ph = (c.photo2 || c.photo1) ? `<img src="${c.photo2 || c.photo1}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : '';
     return `<div style="${outer}"><div style="height:374px;border-radius:9px;background:#F7F2E6;padding:11px;display:flex;flex-direction:column;gap:7px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-family:'Alfa Slab One',serif;font-size:18px;line-height:1.05">${esc(c.name)} <span style="color:${t}">#${esc(c.number)}</span></div><div style="font-size:11px;font-style:italic;color:#4A5568;margin-top:3px">“${esc(c.nickname)}”</div></div><div style="width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;background:${c.artBg2};border:2px solid ${t}">${ph}</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-family:'Alfa Slab One',serif;font-size:18px;line-height:1.05">${esc(c.name)} <span style="color:${t}">#${esc(c.number)}</span></div><div style="font-size:11px;font-style:italic;color:#4A5568;margin-top:3px">“${esc(c.nickname)}”</div></div><div style="width:84px;height:84px;border-radius:50%;overflow:hidden;flex-shrink:0;background:${c.artBg2};border:2px solid ${t}">${ph}</div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px"><div><div style="${lab};color:#6B6455">BREED</div><b style="font-weight:600">${esc(c.breed)}</b></div><div><div style="${lab};color:#6B6455">SEASONS</div><b style="font-weight:600">${esc(c.years)}</b></div></div>
 <div style="background:#fff;border-radius:6px;padding:7px 10px"><div style="${lab};color:${t}">SUPERPOWER</div><div style="font-size:11.5px;line-height:1.35;margin-top:2px">${esc(c.superpower)}</div></div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);border-radius:6px;overflow:hidden;text-align:center">${['NAPS','ZOOMIES','TREAT AVG'].map(h => `<div style="background:${t};color:#fff;${lab};padding:4px 0">${h}</div>`).join('')}${[c.naps,c.zoomies,c.treats].map(v => `<div style="background:#fff;font-size:14px;font-weight:800;padding:4px 0">${esc(v)}</div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);border-radius:6px;overflow:hidden;text-align:center;flex-shrink:0">${['NAPS','ZOOMIES','TREAT AVG'].map(h => `<div style="background:${t};color:#fff;${lab};padding:4px 0">${h}</div>`).join('')}${[c.naps,c.zoomies,c.treats].map(v => `<div style="background:#fff;font-size:14px;font-weight:800;padding:4px 0">${esc(v)}</div>`).join('')}</div>
 <div style="font-size:11px;line-height:1.45"><b>Favorite toy:</b> ${esc(c.toy)}<br><b>Favorite snack:</b> ${esc(c.snack)}</div>
 <div style="font-size:11px;font-style:italic;font-weight:700;color:${t}">${esc(c.tagline)}</div>
 <div style="margin-top:auto;border-top:1px solid #DDD5C3;padding-top:6px;display:flex;justify-content:space-between;${lab};color:#6B6455"><span>${m ? 'IN LOVING MEMORY' : 'STILL GOING STRONG'}</span><span>FOREVER ROSTER</span></div></div></div>`;
@@ -247,7 +247,7 @@ function card(c, side) {
   return `<div style="${outer}"><div style="height:374px;border-radius:9px;background:${t};padding:8px;display:flex;flex-direction:column;gap:7px">
 <div style="display:flex;justify-content:space-between;color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em"><span>FOREVER ROSTER</span><span>${m ? 'PET HALL OF FAME' : 'ACTIVE ROSTER'}</span></div>
 <div style="flex:1;min-height:0;border-radius:6px;overflow:hidden;background:${c.artBg}">${art}</div>
-<div style="background:#fff;border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-family:'Alfa Slab One',serif;font-size:21px;line-height:1.05">${esc(c.name)}</div><div style="font-size:11px;color:#4A5568;margin-top:3px;font-weight:600">${esc(c.position)} · ${esc(c.breed)}</div></div><div style="font-family:'Alfa Slab One',serif;font-size:26px;color:${t};line-height:1">#${esc(c.number)}</div></div></div></div>`;
+<div style="background:#fff;border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><div style="font-family:'Alfa Slab One',serif;font-size:21px;line-height:1.05">${esc(c.name)}</div><div style="font-size:11px;color:#4A5568;margin-top:3px;font-weight:600">${esc(c.position)} · ${esc(c.breed)}</div></div><div style="font-family:'Alfa Slab One',serif;font-size:26px;color:${t};line-height:1;flex-shrink:0">#${esc(c.number)}</div></div></div></div>`;
 }
 function slab(c, side) {
   const m = c.memorial;
@@ -274,11 +274,12 @@ $('how').innerHTML = [
   ['We print and ship', 'One boxed deck per friend, all in one box to you.']
 ].map(([t, b], i) => `<div class="tile"><div class="num">${i + 1}</div><b>${t}</b><p>${b}</p></div>`).join('');
 const F = [['name','Name'],['nickname','Nickname'],['number','Jersey #'],['breed','Breed'],['years','Seasons (years)'],['position','Position'],['toy','Favorite toy'],['snack','Favorite snack'],['tagline','Tagline']];
+const MAXLEN = { name: 18, nickname: 26, number: 3, breed: 20, years: 18, toy: 22, snack: 22, tagline: 34 };
 const POS = ['Couch Captain','Squirrel Catcher','Head of Security','Lap Warmer','Snack Inspector','Mailman Heckler'];
 $('fields').innerHTML = F.map(([k, l]) => k === 'position'
   ? `<label class="f">${l}<select id="f-${k}">${POS.map(p => `<option>${p}</option>`).join('')}</select></label>`
-  : `<label class="f">${l}<input id="f-${k}"></label>`).join('');
-$('stats').innerHTML = [['naps','Career naps'],['zoomies','Zoomies'],['treats','Treat average']].map(([k, l]) => `<label class="f">${l}<input id="f-${k}"></label>`).join('');
+  : `<label class="f">${l}<input id="f-${k}" maxlength="${MAXLEN[k]}"></label>`).join('');
+$('stats').innerHTML = [['naps','Career naps'],['zoomies','Zoomies'],['treats','Treat average']].map(([k, l]) => `<label class="f">${l}<input id="f-${k}" maxlength="7"></label>`).join('');
 [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => {
   const el = $('f-' + k); el.value = S[k];
   el.addEventListener('input', () => { S[k] = el.value; drawLive(); });
@@ -453,24 +454,32 @@ async function renderSide(c, side) {
     ctx.save(); rr(ctx, 17, 35, 246, 283, 6); ctx.clip(); ctx.fillStyle = c.artBg || '#E9E4D8'; ctx.fillRect(17, 35, 246, 283);
     if (img) cover(ctx, img, 17, 35, 246, 283); ctx.restore();
     rr(ctx, 17, 325, 246, 50, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `21px ${A}`; ctx.fillText(c.name, 27, 349);
-    ctx.fillStyle = '#4A5568'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(`${c.position} · ${c.breed}`, 27, 366);
+    ctx.font = `26px ${A}`; const fw = 253 - ctx.measureText('#' + c.number).width - 10 - 27;
+    let fs = 21; do { ctx.font = `${fs}px ${A}`; } while (ctx.measureText(c.name).width > fw && --fs > 13);
+    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.fillText(c.name, 27, 349, fw);
+    ctx.fillStyle = '#4A5568'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(`${c.position} · ${c.breed}`, 27, 366, fw);
     ctx.textAlign = 'right'; ctx.fillStyle = t; ctx.font = `26px ${A}`; ctx.fillText('#' + c.number, 253, 361);
   } else {
     rr(ctx, 9, 9, 262, 374, 9); ctx.fillStyle = '#F7F2E6'; ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `18px ${A}`; ctx.fillText(c.name, 20, 38);
-    const nw = ctx.measureText(c.name + ' ').width; ctx.fillStyle = t; ctx.fillText('#' + c.number, 20 + nw, 38);
-    ctx.fillStyle = '#4A5568'; ctx.font = 'italic 11px Inter, sans-serif'; ctx.fillText(`“${c.nickname}”`, 20, 54);
+    ctx.textAlign = 'left'; ctx.fillStyle = ink; // Name and jersey number sit left of the photo: shrink, then wrap to two lines, so they never run under it.
+    const toks = [...String(c.name).split(/\s+/).filter(Boolean), '#' + c.number]; let ns = 19, nl;
+    do { ns--; ctx.font = `${ns}px ${A}`; nl = [[]];
+      for (const w of toks) { const cur = nl[nl.length - 1]; if (cur.length && ctx.measureText([...cur, w].join(' ')).width > 148) nl.push([w]); else cur.push(w); }
+    } while (nl.length > 2 && ns > 12);
+    nl = nl.slice(0, 2); let ny = nl.length > 1 ? 48 : 57;
+    nl.forEach((ws, li) => { if (li) ny += ns + 2; let x = 20;
+      ws.forEach((w, wi) => { const last = li === nl.length - 1 && wi === ws.length - 1; ctx.fillStyle = last ? t : ink; ctx.fillText(w, x, ny, 168 - x); x += ctx.measureText(w + ' ').width; }); });
+    ctx.fillStyle = '#4A5568'; ctx.font = 'italic 11px Inter, sans-serif'; ctx.fillText(`“${c.nickname}”`, 20, ny + 16, 148);
     const img2 = await loadImg(c.photo2 || c.photo1);
-    ctx.save(); ctx.beginPath(); ctx.arc(234, 40, 25, 0, Math.PI * 2); ctx.fillStyle = c.artBg2 || '#E4EEF6'; ctx.fill(); ctx.clip(); if (img2) cover(ctx, img2, 209, 15, 50, 50); ctx.restore();
-    ctx.beginPath(); ctx.arc(234, 40, 25, 0, Math.PI * 2); ctx.strokeStyle = t; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#6B6455'; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText('BREED', 20, 82); ctx.fillText('SEASONS', 140, 82);
-    ctx.fillStyle = ink; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(c.breed, 20, 96); ctx.fillText(c.years, 140, 96);
+    ctx.save(); ctx.beginPath(); ctx.arc(218, 60, 42, 0, Math.PI * 2); ctx.fillStyle = c.artBg2 || '#E4EEF6'; ctx.fill(); ctx.clip(); if (img2) cover(ctx, img2, 176, 18, 84, 84); ctx.restore();
+    ctx.beginPath(); ctx.arc(218, 60, 42, 0, Math.PI * 2); ctx.strokeStyle = t; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#6B6455'; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText('BREED', 20, 110); ctx.fillText('SEASONS', 140, 110);
+    ctx.fillStyle = ink; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(c.breed, 20, 124, 112); ctx.fillText(c.years, 140, 124, 120);
     ctx.font = '11.5px Inter, sans-serif'; const lines = wrap(ctx, c.superpower, 220), bh = 26 + lines.length * 15;
-    rr(ctx, 20, 106, 240, bh, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.fillStyle = t; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText('SUPERPOWER', 30, 120);
-    ctx.fillStyle = ink; ctx.font = '11.5px Inter, sans-serif'; lines.forEach((l, i) => ctx.fillText(l, 30, 136 + i * 15));
-    let y = 106 + bh + 8;
+    rr(ctx, 20, 134, 240, bh, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.fillStyle = t; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText('SUPERPOWER', 30, 148);
+    ctx.fillStyle = ink; ctx.font = '11.5px Inter, sans-serif'; lines.forEach((l, i) => ctx.fillText(l, 30, 164 + i * 15));
+    let y = 134 + bh + 8;
     ctx.save(); rr(ctx, 20, y, 240, 44, 6); ctx.clip(); ctx.fillStyle = t; ctx.fillRect(20, y, 240, 18); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(20, y + 18, 240, 26); ctx.restore();
     ctx.textAlign = 'center'; [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => {
       const x = 20 + 40 + i * 80; ctx.fillStyle = '#FFFFFF'; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText(h, x, y + 12);
