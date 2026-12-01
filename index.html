@@ -233,7 +233,7 @@ function card(c, side) {
   const m = c.memorial, t = c.team;
   const outer = `width:280px;height:392px;border-radius:14px;padding:9px;background:${m ? '#D9A93B' : '#fff'};box-shadow:0 8px 22px rgba(27,42,65,.2);font-family:Inter,sans-serif;color:#1B2A41;text-align:left`;
   if (side === 'back') {
-    const ph = c.photo2 ? `<img src="${c.photo2}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : '';
+    const ph = (c.photo2 || c.photo1) ? `<img src="${c.photo2 || c.photo1}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : '';
     return `<div style="${outer}"><div style="height:374px;border-radius:9px;background:#F7F2E6;padding:11px;display:flex;flex-direction:column;gap:7px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-family:'Alfa Slab One',serif;font-size:18px;line-height:1.05">${esc(c.name)} <span style="color:${t}">#${esc(c.number)}</span></div><div style="font-size:11px;font-style:italic;color:#4A5568;margin-top:3px">“${esc(c.nickname)}”</div></div><div style="width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;background:${c.artBg2};border:2px solid ${t}">${ph}</div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px"><div><div style="${lab};color:#6B6455">BREED</div><b style="font-weight:600">${esc(c.breed)}</b></div><div><div style="${lab};color:#6B6455">SEASONS</div><b style="font-weight:600">${esc(c.years)}</b></div></div>
@@ -461,7 +461,7 @@ async function renderSide(c, side) {
     ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `18px ${A}`; ctx.fillText(c.name, 20, 38);
     const nw = ctx.measureText(c.name + ' ').width; ctx.fillStyle = t; ctx.fillText('#' + c.number, 20 + nw, 38);
     ctx.fillStyle = '#4A5568'; ctx.font = 'italic 11px Inter, sans-serif'; ctx.fillText(`“${c.nickname}”`, 20, 54);
-    const img2 = await loadImg(c.photo2);
+    const img2 = await loadImg(c.photo2 || c.photo1);
     ctx.save(); ctx.beginPath(); ctx.arc(234, 40, 25, 0, Math.PI * 2); ctx.fillStyle = c.artBg2 || '#E4EEF6'; ctx.fill(); ctx.clip(); if (img2) cover(ctx, img2, 209, 15, 50, 50); ctx.restore();
     ctx.beginPath(); ctx.arc(234, 40, 25, 0, Math.PI * 2); ctx.strokeStyle = t; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#6B6455'; ctx.font = '800 9px Inter, sans-serif'; ctx.fillText('BREED', 20, 82); ctx.fillText('SEASONS', 140, 82);
