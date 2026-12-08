@@ -443,7 +443,7 @@ function shrink(file) {
 }
 
 // ----- checkout: save print files, then pay on Stripe -----
-// Builds the deck as a PDF in the browser: one card per page, faces first, then backs, at the printer's card size.
+// Builds the deck as a PDF in the browser: one card per page, each front followed by its back, at the printer's card size.
 // Each pet is rendered once and reused on every page it appears on, so repeated cards add almost nothing to the file.
 async function deckPdf(pets, size, tick) {
   const enc = new TextEncoder(), chunks = [], offs = []; let len = 0, n = 3, done = 0;
@@ -460,7 +460,8 @@ async function deckPdf(pets, size, tick) {
       img[p][side] = n++;
     } }
   const kids = [], draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
-  for (const side of ['front', 'back']) for (let i = 0; i < size; i++) {
+  // SuperiorPOD imposes by pairs: page 1 = card 1 front, page 2 = card 1 back, and so on.
+  for (let i = 0; i < size; i++) for (const side of ['front', 'back']) {
     obj(n, `<< /Length ${draw.length} >>`, draw);
     obj(n + 1, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${img[i % pets.length][side]} 0 R >> >> /Contents ${n} 0 R >>`);
     kids.push(n + 1); n += 2;
@@ -479,7 +480,7 @@ async function checkout(kind, pets, note) {
   const put = (path, body, type) => fetch(`${CONFIG.upload}?order=${id}&file=${path}`, { method: 'POST', headers: { 'Content-Type': type }, body }).then(r => { if (!r.ok) throw new Error(r.status); });
   try {
     if (PR.id === 'spod') {
-      // SuperiorPOD prints from one PDF per deck: all faces, then all backs.
+      // SuperiorPOD prints from one PDF per deck: front, back, front, back.
       const pdf = await deckPdf(pets, kind === 'trade36' ? 36 : 18, (i, n) => { note.textContent = `Preparing your cards ${i} of ${n}…`; });
       note.textContent = 'Saving your print file…';
       const link = await fetch(`${CONFIG.upload}?order=${id}&file=deck.pdf&sign=1`, { method: 'POST' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });

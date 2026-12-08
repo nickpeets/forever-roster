@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       const addr = `<Name>${cdata(o.ship.name)}</Name><Company></Company><Address1>${cdata(o.ship.line1)}</Address1><Address2>${cdata(o.ship.line2)}</Address2><City>${cdata(o.ship.city)}</City><State>${cdata(o.ship.state)}</State><PostalCode>${cdata(o.ship.postal_code)}</PostalCode><Country>${cdata(o.ship.country)}</Country>`;
       return `<Order><OrderID>${cdata(o.id)}</OrderID><OrderNumber>${cdata(o.id)}</OrderNumber><OrderDate>${stamp(o.paid_at)}</OrderDate><OrderStatus>${cdata(o.status)}</OrderStatus><LastModified>${stamp(o.updated_at)}</LastModified>` +
         `<ShippingMethod>${cdata("Standard")}</ShippingMethod><PaymentMethod>${cdata("Stripe")}</PaymentMethod><OrderTotal>${money(o.total_cents)}</OrderTotal><TaxAmount>0.00</TaxAmount><ShippingAmount>${money(o.shipping_cents)}</ShippingAmount>` +
-        `<InternalNotes>${cdata(`Print file (one PDF, faces then backs): ${link}`)}</InternalNotes>` +
+        `<InternalNotes>${cdata(`Print file (one PDF, each card front then its back): ${link}`)}</InternalNotes>` +
         `<Customer><CustomerCode>${cdata(o.email)}</CustomerCode><BillTo><Name>${cdata(o.ship.name)}</Name><Email>${cdata(o.email)}</Email></BillTo><ShipTo>${addr}</ShipTo></Customer>` +
         `<Items><Item><SKU>${cdata(p.sku)}</SKU><Name>${cdata(p.name)}</Name><Quantity>${o.qty}</Quantity><UnitPrice>${money(p.cents)}</UnitPrice><Options><Option><Name>${cdata("Print file")}</Name><Value>${cdata(link)}</Value></Option></Options></Item></Items></Order>`;
     }));

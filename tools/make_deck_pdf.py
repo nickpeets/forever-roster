@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Turn one order's card images into the single PDF SuperiorPOD asks for.
 
-Their file guide: one multi-page PDF per deck, one card per page, all faces first,
-then all backs (unique backs: an 18-card deck is pages 1-18 faces, 19-36 backs).
+One multi-page PDF per deck, one card per page, each front followed by its back
+(SuperiorPOD asked for this order: page 1 = card 1 front, page 2 = card 1 back, ...).
 Page size is the poker canvas with bleed: 2.625 x 3.625 in.
 
 Usage: make_deck_pdf.py <folder with NN-name-front.png / NN-name-back.png> <out.pdf>
@@ -28,8 +28,8 @@ def main(src, out):
         sys.exit(f"need matching fronts and backs, found {len(fronts)} and {len(backs)}")
     layout = img2pdf.get_layout_fun((img2pdf.in_to_pt(W_IN), img2pdf.in_to_pt(H_IN)))
     with open(out, "wb") as f:
-        f.write(img2pdf.convert([rgb_png(p) for p in fronts + backs], layout_fun=layout))
-    print(f"{out}: {len(fronts)} faces then {len(backs)} backs")
+        f.write(img2pdf.convert([rgb_png(p) for pair in zip(fronts, backs) for p in pair], layout_fun=layout))
+    print(f"{out}: {len(fronts)} cards, front then back")
 
 if __name__ == "__main__":
     if len(sys.argv) != 3: sys.exit(__doc__)
