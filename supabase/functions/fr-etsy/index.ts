@@ -1,7 +1,7 @@
 // Forever Roster: Etsy order sync. Connects the ForeverRoster Etsy shop and hands new paid orders to the
 // GitHub Action (tools/etsy_sync.mjs), which builds each deck with the site's own renderer.
 //   GET  ?action=connect               -> sends the shop owner to Etsy to allow access (one time)
-//   GET  ?action=callback              -> Etsy returns here; saves the tokens
+//   GET  /fr-etsy/callback             -> Etsy returns here; saves the tokens
 //   GET  ?action=status                -> connected or not (no secrets shown)
 //   GET  ?action=pending   (sync key)  -> paid, unshipped Etsy orders not printed yet
 //   GET  ?action=photo&url (sync key)  -> one buyer photo, fetched from Etsy
@@ -17,7 +17,7 @@ const CLIENT_ID = API_KEY.split(":")[0];
 const SYNC_KEY = Deno.env.get("ETSY_SYNC_KEY") ?? "";
 const SHOP = (Deno.env.get("ETSY_SHOP") ?? "ForeverRoster").toLowerCase();
 const SELF = `${Deno.env.get("SUPABASE_URL")}/functions/v1/fr-etsy`;
-const REDIRECT = `${SELF}?action=callback`;
+const REDIRECT = `${SELF}/callback`; // registered as the app's callback URL on Etsy (no query string)
 const API = "https://api.etsy.com/v3/application";
 
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -69,7 +69,7 @@ function carrier(c: string | null) {
 }
 
 Deno.serve(async (req) => {
-  const url = new URL(req.url), action = url.searchParams.get("action");
+  const url = new URL(req.url), action = url.pathname.endsWith("/callback") ? "callback" : url.searchParams.get("action");
   try {
     if (req.method === "GET" && action === "connect") {
       if (!API_KEY.includes(":")) return page("The ETSY_API_KEY secret isn't set yet.", 500);
