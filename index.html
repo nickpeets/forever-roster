@@ -500,6 +500,8 @@ async function checkout(kind, pets, note) {
     location.href = `${pay}?client_reference_id=${id}`;
   } catch (err) { note.textContent = 'Something went wrong saving your cards. Please try again.'; }
 }
+// Lets the Etsy order sync (tools/etsy_sync.mjs, run headless) build decks with this exact renderer.
+window.FR = { deckPdf: (...a) => deckPdf(...a), petOf: (c) => petOf(c), COLORS, printer: () => PR.id };
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function cover(ctx, img, x, y, w, h) {
