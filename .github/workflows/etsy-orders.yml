@@ -1,0 +1,23 @@
+name: Etsy orders to printer
+# Every 15 minutes: build decks for new Etsy orders and send tracking back to Etsy. See tools/etsy_sync.mjs.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: etsy-orders
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1
+      - run: node tools/etsy_sync.mjs
+        env:
+          ETSY_SYNC_KEY: ${{ secrets.ETSY_SYNC_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
