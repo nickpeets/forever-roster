@@ -30,7 +30,8 @@ async function sendToPrintful(id: string, ship: Ship, email: string | null, addo
     body: JSON.stringify({ external_id: id.replace(/-/g, ""), shipping: "STANDARD", recipient: { name: ship.name, address1: ship.line1, address2: ship.line2, city: ship.city, state_code: ship.state, zip: ship.postal_code, country_code: ship.country, email }, items }),
   });
   const out = await r.json();
-  await sb.storage.from("forever-roster-orders").upload(`${id}/printful.json`, JSON.stringify({ ok: r.ok, at: new Date().toISOString(), result: out }, null, 2), { contentType: "application/json", upsert: true });
+  // printful.json marks success (a retry then skips); a failure is logged separately so the retry tries again.
+  await sb.storage.from("forever-roster-orders").upload(`${id}/${r.ok ? "printful" : "printful-error"}.json`, JSON.stringify({ ok: r.ok, at: new Date().toISOString(), result: out }, null, 2), { contentType: "application/json", upsert: true });
   if (!r.ok) throw new Error(out?.error?.message ?? out?.result ?? "printful error");
 }
 
