@@ -110,7 +110,7 @@ section.band{padding-block:36px 4px}section.band>h2{font-size:32px!important;mar
 footer{padding:20px 0}}
 .packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:14px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px}.pcard .mini{width:168px;height:235px;overflow:hidden}.pcard .mini>div{transform:scale(.6);transform-origin:0 0}
-.pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}
+.pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}.pcard .addons .chip{min-height:36px}
 .addpet{width:168px;height:235px;border:2px dashed #C3CEDB;border-radius:14px;background:#fff;font:inherit;font-weight:800;color:var(--blue);cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.flip{transition:transform .35s}.flipping{transform:rotateY(90deg)}}
 </style>
@@ -233,6 +233,7 @@ footer{padding:20px 0}}
 <div class="small" id="packCount" style="font-weight:800;margin:14px 0 10px"></div>
 <div class="packgrid" id="packGrid"></div>
 <p class="small" id="packFill"></p>
+<p class="small" id="packAddons"></p>
 <p class="small" id="packNote" role="status"></p>
 <div class="row"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" data-go="4">Back</button></div>
 </div>
@@ -371,6 +372,8 @@ const CONFIG = {
   checkout: { trade18: 'https://buy.stripe.com/9B6aEXdt7aJSbwu1Dv5AQ00', trade36: 'https://buy.stripe.com/5kQ4gzbkZ19idECci95AQ01' },
   // Upload endpoint (Supabase Edge Function) that saves print files to a private bucket.
   upload: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-upload',
+  // Makes a Stripe Checkout page for orders with add-ons (pack + magnets/stickers + add-on shipping).
+  session: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-checkout',
   // Which printer's file spec to render for: 'tgc' or 'spod'. One word to switch.
   printer: 'spod'
 };
@@ -385,6 +388,7 @@ document.addEventListener('click', (e) => {
   const pk = e.target.closest('[data-pack]'); if (pk) { startPack(pk.dataset.pack); return; }
   const pt = e.target.closest('[data-ptype]'); if (pt) { P.type = pt.dataset.ptype; saveP(); drawPack(); return; }
   const ed = e.target.closest('[data-edit]'); if (ed) { editPet(+ed.dataset.edit); return; }
+  const ao = e.target.closest('[data-addon]'); if (ao) { const [i, k] = ao.dataset.addon.split(':'); P.pets[+i][k] = !P.pets[+i][k]; saveP(); drawPack(); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { P.pets.splice(+rm.dataset.rm, 1); saveP(); drawPack(); return; }
   if (e.target.closest('#addPet')) editPet(-1);
 });
@@ -401,7 +405,19 @@ $('packCheckout').addEventListener('click', () => {
 });
 
 // ----- trade pack roster -----
-const KEYS = ['name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2'];
+const KEYS = ['name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2','magnet','sticker'];
+// Add-ons printed and shipped by Printful in their own envelope. Prices are set again on the server; these are for display.
+const ADDON = { magnet: { price: 9, inches: 4 }, sticker: { price: 5, inches: 3 }, ship: '4.99' };
+const addonsOf = (pets) => pets.flatMap((c, i) => ['magnet', 'sticker'].filter(k => c[k]).map(type => ({ pet: i, type, file: `addon-${String(i + 1).padStart(2, '0')}-${type}.png` })));
+// Card front, trimmed to its rounded outline on a transparent square, at 300 dpi. Printful cuts along the outline.
+async function addonPng(c, type) {
+  const cv = await renderSide(c, 'front'), px = ADDON[type].inches * 300, h = px, w = Math.round(px * 2.5 / 3.5);
+  const out = document.createElement('canvas'); out.width = px; out.height = px;
+  const ctx = out.getContext('2d'), x = (px - w) / 2;
+  rr(ctx, x, 0, w, h, w * 0.045); ctx.clip();
+  ctx.drawImage(cv, PR.bleed, PR.bleed, PR.trim, PR.trim * 1.4, x, 0, w, h);
+  return new Promise(r => out.toBlob(r, 'image/png'));
+}
 const petOf = (c) => Object.fromEntries(KEYS.map(k => [k, c[k]]));
 const P = { type: 'trade18', pets: [] };
 const MAXP = 18;
@@ -424,7 +440,9 @@ function drawPack() {
   const n = P.pets.length, size = P.type === 'trade36' ? 36 : 18;
   $('packType').innerHTML = [['trade18', 'Trade Pack · 18 cards · $19'], ['trade36', 'Double Pack · 36 cards · $29']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${P.type === v}" data-ptype="${v}">${l}</button>`).join('');
   $('packCount').textContent = `${n} of ${MAXP} pets`;
-  $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">+ Add a pet</button></div>` : '');
+  $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div><div class="row addons"><button type="button" class="chip" aria-pressed="${!!c.magnet}" data-addon="${i}:magnet">${c.magnet ? '✓ ' : '+ '}Magnet $${ADDON.magnet.price}</button><button type="button" class="chip" aria-pressed="${!!c.sticker}" data-addon="${i}:sticker">${c.sticker ? '✓ ' : '+ '}Sticker $${ADDON.sticker.price}</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">+ Add a pet</button></div>` : '');
+  const ad = addonsOf(P.pets);
+  $('packAddons').textContent = ad.length ? `Add-ons: ${['magnet', 'sticker'].map(k => [ad.filter(a => a.type === k).length, k]).filter(([q]) => q).map(([q, k]) => `${q} ${k}${q > 1 ? 's' : ''}`).join(', ')}. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker of a card? Tap + Magnet or + Sticker under any pet.';
   $('packFill').textContent = n ? (n * (size / 18) === size ? `Every pack: one card of each pet${size === 36 ? ', twice' : ''}.` : `Every pack has ${size} cards: each pet, with extra copies to fill the deck.`) : '';
 }
 
@@ -493,11 +511,18 @@ async function checkout(kind, pets, note) {
         await put(`${slug}-${side}.png`, await new Promise(r => cv.toBlob(r, 'image/png')), 'image/png');
       }
     }
-    const order = { id, product: kind, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
+    const addons = addonsOf(pets);
+    for (let j = 0; j < addons.length; j++) {
+      note.textContent = `Saving add-ons ${j + 1} of ${addons.length}…`;
+      await put(addons[j].file, await addonPng(pets[addons[j].pet], addons[j].type), 'image/png');
+    }
+    const order = { id, product: kind, addons, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
     await put('order.json', JSON.stringify(order, null, 2), 'application/json');
     try { localStorage.setItem('fr-last', id); } catch {}
     note.textContent = 'Opening secure checkout…';
-    location.href = `${pay}?client_reference_id=${id}`;
+    if (!addons.length) { location.href = `${pay}?client_reference_id=${id}`; return; }
+    const ses = await fetch(CONFIG.session, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: id }) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    location.href = ses.url;
   } catch (err) { note.textContent = 'Something went wrong saving your cards. Please try again.'; }
 }
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
