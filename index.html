@@ -111,6 +111,7 @@ footer{padding:20px 0}}
 .packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:14px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px}.pcard .mini{width:168px;height:235px;overflow:hidden}.pcard .mini>div{transform:scale(.6);transform-origin:0 0}
 .pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}.pcard .addons .chip{min-height:36px}
+.giftbox{border:1px solid #e3dccd;border-radius:12px;padding:12px 14px;margin:4px 0 14px;max-width:620px;background:#fff}.giftbox label{font-weight:700;display:flex;gap:8px;align-items:center}.giftbox textarea{width:100%;min-height:70px;margin-top:8px;font:inherit;padding:8px;border-radius:8px;border:1px solid #cfc7b6}
 .addprev{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px}.addprev figure{margin:0;flex:1 1 150px;max-width:230px}.addprev figcaption{font-size:13px;line-height:1.4;margin-top:8px}
 .addprev .stage{height:200px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .addprev .fridge{background:linear-gradient(135deg,#e8ebee,#c9ced4 55%,#e3e6ea)}.addprev .sheet{background:#fbfaf7;border:1px dashed #c9c2b4}
@@ -240,6 +241,7 @@ footer{padding:20px 0}}
 <p class="small" id="packFill"></p>
 <p class="small" id="packAddons"></p>
 <div class="addprev" id="addPrev"></div>
+<div class="giftbox"><label><input type="checkbox" id="giftOn"> Send this as a gift</label><div id="giftMore" hidden><textarea id="giftNote" maxlength="200" placeholder="Your note, e.g. Happy birthday, Sam! Love, Nick"></textarea><p class="small" id="giftHelp" style="margin:6px 0 0"></p></div></div>
 <p class="small" id="packNote" role="status"></p>
 <div class="row"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" data-go="4">Back</button></div>
 </div>
@@ -407,7 +409,7 @@ $('approve').addEventListener('click', () => {
 });
 $('packCheckout').addEventListener('click', () => {
   if (!P.pets.length) { $('packNote').textContent = 'Add at least one pet first.'; return; }
-  checkout(P.type, P.pets, $('packNote'));
+  checkout(P.type, P.pets, $('packNote'), P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
 });
 
 // ----- trade pack roster -----
@@ -425,11 +427,13 @@ async function addonPng(c, type) {
   return new Promise(r => out.toBlob(r, 'image/png'));
 }
 const petOf = (c) => Object.fromEntries(KEYS.map(k => [k, c[k]]));
-const P = { type: 'trade18', pets: [] };
+const P = { type: 'trade18', pets: [], gift: { on: false, note: '' } };
+document.addEventListener('change', (e) => { if (e.target.id === 'giftOn') { P.gift = { ...(P.gift || {}), on: e.target.checked }; saveP(); drawPack(); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'giftNote') { P.gift = { ...(P.gift || {}), note: e.target.value.slice(0, 200) }; saveP(); } });
 const MAXP = 18;
 const BLANK = { name: '', nickname: '', number: '', breed: '', years: '', position: 'Couch Captain', toy: '', snack: '', tagline: '', superpower: '', naps: '', zoomies: '', treats: '', memorial: false, photo1: '', photo2: '' };
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('forever-roster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function saveP() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ type: P.type, pets: P.pets }, 'pack'); } catch {} }
+async function saveP() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ type: P.type, pets: P.pets, gift: P.gift }, 'pack'); } catch {} }
 async function loadP() { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('pack'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
 function syncFields() { [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => { $('f-' + k).value = S[k] ?? ''; }); }
 function startPack(type) {
@@ -451,7 +455,11 @@ function drawPack() {
   // Shows what each add-on looks like, using a pet that has it (or the first pet).
   const pick = (k) => P.pets.find(c => c[k]) || P.pets[0];
   $('addPrev').innerHTML = n ? `<figure><div class="stage fridge"><div class="shape">${card(pick('magnet'), 'front')}</div></div><figcaption><b>Magnet · $${ADDON.magnet.price}</b><br>The card front, 4 in tall, cut to the card's shape. Flexible matte vinyl with a full magnetic back.</figcaption></figure><figure><div class="stage sheet"><div class="shape">${card(pick('sticker'), 'front')}</div></div><figcaption><b>Sticker · $${ADDON.sticker.price}</b><br>The card front, 3 in tall, cut to the card's shape. Durable vinyl, peel and stick.</figcaption></figure>` : '';
-  $('packAddons').textContent = ad.length ? `Add-ons: ${['magnet', 'sticker'].map(k => [ad.filter(a => a.type === k).length, k]).filter(([q]) => q).map(([q, k]) => `${q} ${k}${q > 1 ? 's' : ''}`).join(', ')}. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker of a card? Tap + Magnet or + Sticker under any pet.';
+  $('packAddons').textContent = ad.length ? `Add-ons: ${ad.map(a => `${P.pets[a.pet].name || 'Pet ' + (a.pet + 1)} ${a.type}`).join(', ')}. Each one is that pet's card front. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker? Tap + Magnet or + Sticker under the pet you want on it.';
+  // Gift: the note goes on a card in every pack (if the deck has a spare slot) and on the packing slips.
+  const g = P.gift || {}; $('giftOn').checked = !!g.on; $('giftMore').hidden = !g.on;
+  if ($('giftNote').value !== (g.note || '')) $('giftNote').value = g.note || '';
+  $('giftHelp').textContent = (n && n >= size ? 'Your note will be printed on the packing slip. (Your deck is full of pets, so there is no spare slot for a note card.) ' : 'Your note is printed on a card in each pack and on the packing slip. ') + 'No prices are included. On the checkout page, enter their name and address under Shipping.';
   $('packFill').textContent = n ? (n * (size / 18) === size ? `Every pack: one card of each pet${size === 36 ? ', twice' : ''}.` : `Every pack has ${size} cards: each pet, with extra copies to fill the deck.`) : '';
 }
 
@@ -472,16 +480,41 @@ function shrink(file) {
 // ----- checkout: save print files, then pay on Stripe -----
 // Builds the deck as a PDF in the browser: one card per page, each front followed by its back, at the printer's card size.
 // Each pet is rendered once and reused on every page it appears on, so repeated cards add almost nothing to the file.
-async function deckPdf(pets, size, tick) {
+// Gift note card: navy, gold frame, the buyer's note. Takes the last spare slot in the deck.
+async function renderGift(note, side) {
+  await Promise.all([document.fonts.load("21px 'Alfa Slab One'"), document.fonts.load('700 11px Inter'), document.fonts.load('italic 11px Inter')]);
+  const cv = document.createElement('canvas'); cv.width = PR.w; cv.height = PR.h;
+  const ctx = cv.getContext('2d'), k = PR.trim / 280, A = "'Alfa Slab One', Georgia, serif";
+  ctx.fillStyle = '#1B2A41'; ctx.fillRect(0, 0, PR.w, PR.h);
+  ctx.translate(PR.bleed, PR.bleed); ctx.scale(k, k);
+  rr(ctx, 12, 12, 256, 368, 10); ctx.strokeStyle = '#D9A93B'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#D9A93B';
+  if (side === 'front') {
+    ctx.font = '800 11px Inter, sans-serif'; ctx.fillText('FOREVER ROSTER', 140, 44);
+    ctx.font = `26px ${A}`; ctx.fillText('A gift', 140, 92); ctx.fillText('for you', 140, 122);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'italic 15px Inter, sans-serif';
+    const words = (note || '').trim().split(/\s+/), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > 216 && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    const shown = lines.slice(0, 9), top = 160 + Math.round((180 - shown.length * 20) / 2) + 14;
+    shown.forEach((l, i) => ctx.fillText(l, 140, top + i * 20));
+  } else {
+    ctx.font = `30px ${A}`; ctx.fillText('Forever', 140, 180); ctx.fillText('Roster', 140, 214);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText('foreverrostercards.com', 140, 340);
+  }
+  return cv;
+}
+async function deckPdf(pets, size, tick, gift) {
   const enc = new TextEncoder(), chunks = [], offs = []; let len = 0, n = 3, done = 0;
   const push = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
   const obj = (num, body, stream) => { offs[num] = len; push(`${num} 0 obj\n${body}\n`); if (stream) { push('stream\n'); push(stream); push('\nendstream\n'); } push('endobj\n'); };
   const W = +(PR.w / PR.dpi * 72).toFixed(2), H = +(PR.h / PR.dpi * 72).toFixed(2), img = [];
   push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
-  for (let p = 0; p < pets.length; p++) { img[p] = {};
+  const useGift = !!(gift && gift.note && pets.length < size), m = pets.length + (useGift ? 1 : 0);
+  for (let p = 0; p < m; p++) { img[p] = {};
     for (const side of ['front', 'back']) {
-      tick(++done, pets.length * 2);
-      const cv = await renderSide(pets[p], side);
+      tick(++done, m * 2);
+      const cv = p < pets.length ? await renderSide(pets[p], side) : await renderGift(gift.note, side);
       const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.95))).arrayBuffer());
       obj(n, `<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
       img[p][side] = n++;
@@ -490,7 +523,7 @@ async function deckPdf(pets, size, tick) {
   // SuperiorPOD imposes by pairs: page 1 = card 1 front, page 2 = card 1 back, and so on.
   for (let i = 0; i < size; i++) for (const side of ['front', 'back']) {
     obj(n, `<< /Length ${draw.length} >>`, draw);
-    obj(n + 1, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${img[i % pets.length][side]} 0 R >> >> /Contents ${n} 0 R >>`);
+    obj(n + 1, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${img[useGift && i === size - 1 ? pets.length : i % pets.length][side]} 0 R >> >> /Contents ${n} 0 R >>`);
     kids.push(n + 1); n += 2;
   }
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
@@ -500,7 +533,7 @@ async function deckPdf(pets, size, tick) {
   push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(chunks, { type: 'application/pdf' });
 }
-async function checkout(kind, pets, note) {
+async function checkout(kind, pets, note, gift) {
   const pay = CONFIG.checkout[kind];
   if (!CONFIG.upload || !pay) { note.textContent = 'Checkout opens soon.'; return; }
   const id = 'FR-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
@@ -508,7 +541,7 @@ async function checkout(kind, pets, note) {
   try {
     if (PR.id === 'spod') {
       // SuperiorPOD prints from one PDF per deck: front, back, front, back.
-      const pdf = await deckPdf(pets, kind === 'trade36' ? 36 : 18, (i, n) => { note.textContent = `Preparing your cards ${i} of ${n}…`; });
+      const pdf = await deckPdf(pets, kind === 'trade36' ? 36 : 18, (i, n) => { note.textContent = `Preparing your cards ${i} of ${n}…`; }, gift);
       note.textContent = 'Saving your print file…';
       const link = await fetch(`${CONFIG.upload}?order=${id}&file=deck.pdf&sign=1`, { method: 'POST' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
       const up = await fetch(link.url, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: pdf }); if (!up.ok) throw new Error(up.status);
@@ -525,7 +558,7 @@ async function checkout(kind, pets, note) {
       note.textContent = `Saving add-ons ${j + 1} of ${addons.length}…`;
       await put(addons[j].file, await addonPng(pets[addons[j].pet], addons[j].type), 'image/png');
     }
-    const order = { id, product: kind, addons, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
+    const order = { id, product: kind, addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
     await put('order.json', JSON.stringify(order, null, 2), 'application/json');
     try { localStorage.setItem('fr-last', id); } catch {}
     note.textContent = 'Opening secure checkout…';
@@ -650,7 +683,7 @@ if (paid) {
   // Link the Stripe payment to the order folder so fulfillment can match them.
   if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();
-loadP().then((d) => { if (d && !paid) { P.type = d.type || 'trade18'; P.pets = d.pets || []; if (S.step === 5) drawPack(); } });
+loadP().then((d) => { if (d && !paid) { P.type = d.type || 'trade18'; P.pets = d.pets || []; P.gift = d.gift || { on: false, note: '' }; if (S.step === 5) drawPack(); } });
 }
 </script>
 </body>

@@ -16,7 +16,8 @@ type Addon = { type: string; file: string };
 
 // Places (and confirms) one Printful order for the add-ons. Printful refuses a second order with the same
 // external_id, so a webhook retry cannot print twice. The result is saved next to the order's files.
-async function sendToPrintful(id: string, ship: Ship, email: string | null, addons: Addon[]) {
+// A gift note goes on Printful's packing slip (Printful never prints prices on packing slips).
+async function sendToPrintful(id: string, ship: Ship, email: string | null, addons: Addon[], gift: { note?: string } | null) {
   const done = await sb.storage.from("forever-roster-orders").download(`${id}/printful.json`);
   if (!done.error) return;
   const items = [];
@@ -27,7 +28,7 @@ async function sendToPrintful(id: string, ship: Ship, email: string | null, addo
   }
   const r = await fetch("https://api.printful.com/orders?confirm=true", {
     method: "POST", headers: { Authorization: `Bearer ${PRINTFUL}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ external_id: id.replace(/-/g, ""), shipping: "STANDARD", recipient: { name: ship.name, address1: ship.line1, address2: ship.line2, city: ship.city, state_code: ship.state, zip: ship.postal_code, country_code: ship.country, email }, items }),
+    body: JSON.stringify({ external_id: id.replace(/-/g, ""), shipping: "STANDARD", recipient: { name: ship.name, address1: ship.line1, address2: ship.line2, city: ship.city, state_code: ship.state, zip: ship.postal_code, country_code: ship.country, email }, items, ...(gift?.note ? { gift: { subject: "A gift for you", message: gift.note.slice(0, 200) } } : {}) }),
   });
   const out = await r.json();
   // printful.json marks success (a retry then skips); a failure is logged separately so the retry tries again.
@@ -79,6 +80,6 @@ Deno.serve(async (req) => {
   }, { onConflict: "id", ignoreDuplicates: true });
   if (error) return new Response(error.message, { status: 500 });
   // A failure here makes Stripe retry the webhook; the order row above is already saved and won't duplicate.
-  if (addons.length) { try { await sendToPrintful(id, ship, email, addons); } catch (e) { return new Response(`printful: ${(e as Error).message}`, { status: 500 }); } }
+  if (addons.length) { try { await sendToPrintful(id, ship, email, addons, saved.gift ?? null); } catch (e) { return new Response(`printful: ${(e as Error).message}`, { status: 500 }); } }
   return new Response("ok");
 });
