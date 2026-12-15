@@ -385,8 +385,8 @@ const CONFIG = {
   session: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-checkout',
   // Which printer's file spec to render for: 'tgc' or 'spod'. One word to switch.
   printer: 'spod',
-  // Gift option (note card + no-price packing slips). Off until SuperiorPOD confirms their gift packing slip.
-  gift: false
+  // Gift option: the buyer's note is printed on a card in the pack. Set to false to hide it.
+  gift: true
 };
 // Print file specs. The card design is drawn in a 280 x 392 space that maps to the trimmed 2.5 x 3.5 in card;
 // each printer wants a different bleed around it. SuperiorPOD: 2.625 x 3.625 in canvas (1/16 in bleed), 300+ dpi.
@@ -470,12 +470,12 @@ function drawPack() {
   const pick = (k) => P.pets.find(c => c[k]) || P.pets[0];
   $('addPrev').innerHTML = n ? `<figure><div class="stage fridge"><div class="shape">${card(pick('magnet'), 'front')}</div></div><figcaption><b>Magnet · $${ADDON.magnet.price}</b><br>The card front, 4 in tall, cut to the card's shape. Flexible matte vinyl with a full magnetic back.</figcaption></figure><figure><div class="stage sheet"><div class="shape">${card(pick('sticker'), 'front')}</div></div><figcaption><b>Sticker · $${ADDON.sticker.price}</b><br>The card front, 3 in tall, cut to the card's shape. Durable vinyl, peel and stick.</figcaption></figure>` : '';
   $('packAddons').textContent = ad.length ? `Add-ons: ${ad.map(a => `${P.pets[a.pet].name || 'Pet ' + (a.pet + 1)} ${a.type}`).join(', ')}. Each one is that pet's card front. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker? Tap + Magnet or + Sticker under the pet you want on it.';
-  // Gift: the note goes on a card in every pack (if the deck has a spare slot) and on the packing slips.
+  // Gift: the note goes on a card in every pack, if the deck has a spare slot.
   $('giftBox').hidden = !CONFIG.gift;
   const g = P.gift || {}; $('giftOn').checked = !!g.on; $('giftMore').hidden = !g.on;
   if ($('giftNote').value !== (g.note || '')) $('giftNote').value = g.note || '';
   giftPreview();
-  $('giftHelp').textContent = (n && n >= size ? 'Your note will be printed on the packing slip. (Your deck is full of pets, so there is no spare slot for a note card.) ' : 'Your note is printed on a card in each pack and on the packing slip. ') + 'No prices are included. On the checkout page, enter their name and address under Shipping.';
+  $('giftHelp').textContent = (n && n >= size ? 'Your deck is full of pets, so there is no spare slot for a note card. Remove a pet to make room. ' : 'Your note is printed on a card in each pack. ') + 'On the checkout page, enter their name and address under Shipping.';
   $('packFill').textContent = n ? (n * (size / 18) === size ? `Every pack: one card of each pet${size === 36 ? ', twice' : ''}.` : `Every pack has ${size} cards: each pet, with extra copies to fill the deck.`) : '';
 }
 
