@@ -111,6 +111,11 @@ footer{padding:20px 0}}
 .packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:14px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px}.pcard .mini{width:168px;height:235px;overflow:hidden}.pcard .mini>div{transform:scale(.6);transform-origin:0 0}
 .pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}.pcard .addons .chip{min-height:36px}
+.addprev{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px}.addprev figure{margin:0;flex:1 1 150px;max-width:230px}.addprev figcaption{font-size:13px;line-height:1.4;margin-top:8px}
+.addprev .stage{height:200px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.addprev .fridge{background:linear-gradient(135deg,#e8ebee,#c9ced4 55%,#e3e6ea)}.addprev .sheet{background:#fbfaf7;border:1px dashed #c9c2b4}
+.addprev .shape{width:112px;height:157px;overflow:hidden;border-radius:6px}.addprev .shape>div{transform:scale(.4);transform-origin:0 0}
+.addprev .fridge .shape{transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.28)}.addprev .sheet .shape{width:94px;height:132px;outline:5px solid #fff;box-shadow:0 0 0 6px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.15)}.addprev .sheet .shape>div{transform:scale(.336)}
 .addpet{width:168px;height:235px;border:2px dashed #C3CEDB;border-radius:14px;background:#fff;font:inherit;font-weight:800;color:var(--blue);cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.flip{transition:transform .35s}.flipping{transform:rotateY(90deg)}}
 </style>
@@ -234,6 +239,7 @@ footer{padding:20px 0}}
 <div class="packgrid" id="packGrid"></div>
 <p class="small" id="packFill"></p>
 <p class="small" id="packAddons"></p>
+<div class="addprev" id="addPrev"></div>
 <p class="small" id="packNote" role="status"></p>
 <div class="row"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" data-go="4">Back</button></div>
 </div>
@@ -442,6 +448,9 @@ function drawPack() {
   $('packCount').textContent = `${n} of ${MAXP} pets`;
   $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div><div class="row addons"><button type="button" class="chip" aria-pressed="${!!c.magnet}" data-addon="${i}:magnet">${c.magnet ? '✓ ' : '+ '}Magnet $${ADDON.magnet.price}</button><button type="button" class="chip" aria-pressed="${!!c.sticker}" data-addon="${i}:sticker">${c.sticker ? '✓ ' : '+ '}Sticker $${ADDON.sticker.price}</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">+ Add a pet</button></div>` : '');
   const ad = addonsOf(P.pets);
+  // Shows what each add-on looks like, using a pet that has it (or the first pet).
+  const pick = (k) => P.pets.find(c => c[k]) || P.pets[0];
+  $('addPrev').innerHTML = n ? `<figure><div class="stage fridge"><div class="shape">${card(pick('magnet'), 'front')}</div></div><figcaption><b>Magnet · $${ADDON.magnet.price}</b><br>The card front, 4 in tall, cut to the card's shape. Flexible matte vinyl with a full magnetic back.</figcaption></figure><figure><div class="stage sheet"><div class="shape">${card(pick('sticker'), 'front')}</div></div><figcaption><b>Sticker · $${ADDON.sticker.price}</b><br>The card front, 3 in tall, cut to the card's shape. Durable vinyl, peel and stick.</figcaption></figure>` : '';
   $('packAddons').textContent = ad.length ? `Add-ons: ${['magnet', 'sticker'].map(k => [ad.filter(a => a.type === k).length, k]).filter(([q]) => q).map(([q, k]) => `${q} ${k}${q > 1 ? 's' : ''}`).join(', ')}. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker of a card? Tap + Magnet or + Sticker under any pet.';
   $('packFill').textContent = n ? (n * (size / 18) === size ? `Every pack: one card of each pet${size === 36 ? ', twice' : ''}.` : `Every pack has ${size} cards: each pet, with extra copies to fill the deck.`) : '';
 }
