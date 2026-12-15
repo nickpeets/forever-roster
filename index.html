@@ -64,6 +64,11 @@ label.f input,label.f select,label.f textarea{min-height:44px;padding:8px 12px;b
 .drop{background:#fff;border:2px dashed #B8AE98;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
 .drop span{font-size:14px;color:var(--muted)}
 .drop b{font-size:16px}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 8px}
+.bgs button{display:flex;flex-direction:column;gap:4px;align-items:center;background:none;border:0;padding:0;font:600 12px/1.2 Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:center}
+.bgs i{display:block;width:100%;aspect-ratio:246/283;border-radius:8px;background:#E9E4D8 center/cover;border:3px solid transparent;box-shadow:0 1px 3px rgba(27,42,65,.2)}
+.bgs [aria-pressed=true] i{border-color:var(--ink)}
+.bgs button:disabled{opacity:.45;cursor:wait}
 .note{background:#fff;border-radius:12px;padding:14px 16px;font-size:14px;color:#3D4A5C}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);outline:3px solid transparent}
 .sw[aria-pressed=true]{outline-color:var(--ink)}
@@ -196,6 +201,10 @@ footer{padding:20px 0}}
 <label class="drop"><b>Photo 2 · back (optional)</b><span>A favorite moment for the back.</span><input type="file" accept="image/*" id="p2"></label>
 </div>
 <p class="note"><b>Photo tips:</b> a clear, bright shot with their face and ears in view. Original phone photos work best, not screenshots.</p>
+<h3 style="font-size:20px;margin:22px 0 6px">Pick a background <span style="font-weight:600;font-size:15px;color:var(--muted)">(optional)</span></h3>
+<p class="small" style="margin:0 0 12px">We cut your pet out of the front photo and put them on a new background.</p>
+<div class="bgs" id="bgs"></div>
+<p class="small" id="bgNote" aria-live="polite" style="min-height:1.3em;margin:10px 0 0"></p>
 </div>
 <div id="v2" hidden>
 <div class="eyebrow">Step 2 of 4</div>
@@ -264,8 +273,12 @@ const S = {
   toy: 'Squeaky hedgehog', snack: 'String cheese', tagline: 'Eat. Nap. Bark. Repeat.',
   superpower: 'Can hear a cheese wrapper from three rooms away', naps: '9,412', zoomies: '1,208', treats: '.998',
   team: '#1F4E8C', memorial: true, photo1: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format', photo2: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format',
-  art: 'dog', fur: '#C8873A', ear: '#7A4A22', artBg: '#CFE0EE', artBg2: '#E4EEF6'
+  art: 'dog', fur: '#C8873A', ear: '#7A4A22', artBg: '#CFE0EE', artBg2: '#E4EEF6', bg: '', cut: ''
 };
+// Card backgrounds: the pet is cut out of the front photo (fr-cutout) and placed on one of these.
+const BGS = [['space', 'Outer space'], ['school-blue', 'School blue'], ['school-gray', 'School gray'], ['sunset', 'Sunset'], ['sky', 'Blue sky'], ['field', 'Ball field'], ['beach', 'Beach'], ['rainbow', 'Rainbow'], ['confetti', 'Confetti'], ['gold', 'Gold']];
+const BG_IDS = new Set(BGS.map(b => b[0]));
+const hasBg = (c) => !!(c.photo1 && c.cut && BG_IDS.has(c.bg));
 const dogSVG = (c) => `<svg aria-hidden="true" viewBox="0 0 200 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${c.artBg}"/><circle cx="100" cy="100" r="78" fill="${c.artBg2}"/><path d="M30 210 Q100 140 170 210 Z" fill="${c.fur}"/><ellipse cx="58" cy="98" rx="20" ry="42" fill="${c.ear}" transform="rotate(18 58 98)"/><ellipse cx="142" cy="98" rx="20" ry="42" fill="${c.ear}" transform="rotate(-18 142 98)"/><ellipse cx="100" cy="106" rx="48" ry="54" fill="${c.fur}"/><ellipse cx="100" cy="134" rx="27" ry="21" fill="#F5EBDD"/><circle cx="82" cy="100" r="6" fill="#1B2A41"/><circle cx="118" cy="100" r="6" fill="#1B2A41"/><circle cx="84" cy="98" r="2" fill="#fff"/><circle cx="120" cy="98" r="2" fill="#fff"/><ellipse cx="100" cy="124" rx="10" ry="7" fill="#1B2A41"/><path d="M100 131 v7 M100 138 q-8 7 -14 0 M100 138 q8 7 14 0" stroke="#1B2A41" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M93 146 q7 12 14 0 z" fill="#E07A7A"/></svg>`;
 const catSVG = (c) => `<svg aria-hidden="true" viewBox="0 0 200 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${c.artBg}"/><circle cx="100" cy="100" r="78" fill="${c.artBg2}"/><path d="M30 210 Q100 140 170 210 Z" fill="${c.fur}"/><path d="M52 92 L60 34 L96 66 Z" fill="${c.fur}"/><path d="M148 92 L140 34 L104 66 Z" fill="${c.fur}"/><path d="M60 80 L64 48 L86 68 Z" fill="#F2B8B5"/><path d="M140 80 L136 48 L114 68 Z" fill="#F2B8B5"/><circle cx="100" cy="108" r="52" fill="${c.fur}"/><ellipse cx="80" cy="102" rx="8" ry="10" fill="#7BB36B"/><ellipse cx="120" cy="102" rx="8" ry="10" fill="#7BB36B"/><ellipse cx="80" cy="102" rx="2.5" ry="8" fill="#1B2A41"/><ellipse cx="120" cy="102" rx="2.5" ry="8" fill="#1B2A41"/><path d="M94 120 L106 120 L100 128 Z" fill="#E07A7A"/><path d="M100 128 v5 M100 133 q-6 5 -11 0 M100 133 q6 5 11 0" stroke="#1B2A41" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M62 122 L84 126 M62 132 L84 130 M138 122 L116 126 M138 132 L116 130" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
 const lab = 'font-size:10px;font-weight:800;letter-spacing:.08em';
@@ -283,7 +296,7 @@ function card(c, side) {
 <div style="font-size:${tagFit(c).fs}px;line-height:1.2;font-style:italic;font-weight:700;flex-shrink:0;color:${t};overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(c.tagline)}</div>
 <div style="margin-top:auto;border-top:1px solid #DDD5C3;padding-top:6px;display:flex;justify-content:space-between;${lab};color:#6B6455"><span>${m ? 'IN LOVING MEMORY' : 'STILL GOING STRONG'}</span><span>FOREVER ROSTER</span></div></div></div>`;
   }
-  const art = c.photo1 ? `<img src="${c.photo1}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;display:block">` : (c.art === 'cat' ? catSVG(c) : dogSVG(c));
+  const art = hasBg(c) ? `<div style="width:100%;height:100%;background:#E9E4D8 url(img/bg/${c.bg}.jpg) center/cover"><img src="${c.cut}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : c.photo1 ? `<img src="${c.photo1}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;display:block">` : (c.art === 'cat' ? catSVG(c) : dogSVG(c));
   return `<div style="${outer}"><div style="height:374px;border-radius:9px;background:${t};padding:8px;display:flex;flex-direction:column;gap:7px">
 <div style="display:flex;justify-content:space-between;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em"><span>FOREVER ROSTER</span><span>${m ? 'HALL OF FAME' : 'ACTIVE ROSTER'}</span></div>
 <div style="flex:1;min-height:0;border-radius:6px;overflow:hidden;background:${c.artBg}">${art}</div>
@@ -346,6 +359,7 @@ function show() {
   $('approve').textContent = S.mode === 'pack' ? (S.editing >= 0 ? 'Save to pack' : 'Add to pack') : 'Approve and start a pack';
   if (n === 0) $('heroCard').innerHTML = card(S, S.heroSide);
   if (n === 1 || n === 2) { drawChoices(); drawLive(); }
+  if (n === 1) drawBgs();
   if (n === 3) { $('proofTitle').textContent = `Here's ${S.name}'s card`; $('proof').innerHTML = ['front', 'back'].map(s => `<figure>${card(S, s)}<figcaption>${s.toUpperCase()}</figcaption></figure>`).join(''); printProof(); }
   window.scrollTo(0, 0);
 }
@@ -368,10 +382,50 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
     S['photo' + (i + 1)] = url;
     // A new front photo replaces the sample pet's back photo too, unless the customer added their own.
     if (i === 0 && !String(S.photo2 || '').startsWith('data:')) S.photo2 = '';
+    // A new front photo needs a new cut-out, so it starts on its original background.
+    if (i === 0) { S.cut = ''; S.bg = ''; $('bgNote').textContent = ''; drawBgs(); }
     S.liveSide = i === 1 ? 'back' : 'front';
     drawLive(); e.target.value = '';
   });
 }));
+
+let bgBusy = false;
+function drawBgs() {
+  $('bgs').innerHTML = [['', 'Original photo'], ...BGS].map(([id, label]) => `<button type="button" data-bg="${id}" aria-pressed="${(S.bg || '') === id}"${bgBusy ? ' disabled' : ''}><i style="background-image:url('${id ? `img/bg/t/${id}.jpg` : esc(S.photo1 || '')}')"></i>${label}</button>`).join('');
+}
+// Sends the front photo (max 1400 px, same as the upload) to fr-cutout and gets the pet back on a transparent background.
+async function cutout(src) {
+  const img = await loadImg(src); if (!img) throw new Error('photo');
+  const k = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const jpg = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
+  const r = await fetch(CONFIG.cutout, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: jpg });
+  if (!r.ok) throw new Error('cutout ' + r.status);
+  const out = await createImageBitmap(await r.blob()), c2 = document.createElement('canvas');
+  c2.width = out.width; c2.height = out.height; c2.getContext('2d').drawImage(out, 0, 0);
+  return c2.toDataURL('image/png');
+}
+$('bgs').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-bg]'); if (!b || bgBusy) return;
+  const id = b.dataset.bg; S.liveSide = 'front';
+  if (!id) { S.bg = ''; $('bgNote').textContent = ''; drawBgs(); drawLive(); return; }
+  if (!S.photo1) { $('bgNote').textContent = 'Add a front photo first.'; return; }
+  if (!S.cut) {
+    const photo = S.photo1;
+    bgBusy = true; drawBgs(); $('bgNote').textContent = 'Cutting your pet out of the photo. This takes about 15 seconds.';
+    try {
+      const cut = await cutout(photo);
+      if (S.photo1 !== photo) return;
+      S.cut = cut;
+    } catch (err) {
+      $('bgNote').textContent = "We couldn't cut this photo out. Try a different photo, or keep the original background."; return;
+    } finally { bgBusy = false; drawBgs(); }
+  }
+  S.bg = id; $('bgNote').textContent = ''; drawBgs(); drawLive();
+  // On phones the preview sits above the picker, so bring it into view to show the change.
+  if (innerWidth < 760) $('live').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
 
 // Live Stripe links (real payments), ready for launch. To go live, swap these into CONFIG.checkout:
 //   trade18: 'https://buy.stripe.com/9B6aEXdt7aJSbwu1Dv5AQ00'
@@ -383,6 +437,8 @@ const CONFIG = {
   upload: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-upload',
   // Makes a Stripe Checkout page for orders with add-ons (pack + magnets/stickers + add-on shipping).
   session: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-checkout',
+  // Cuts the pet out of the front photo for the background picker (fal.ai, $0.03 per new photo, cached).
+  cutout: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-cutout',
   // Which printer's file spec to render for: 'tgc' or 'spod'. One word to switch.
   printer: 'spod',
   // Gift option: the buyer's note is printed on a card in the pack. Set to false to hide it.
@@ -416,7 +472,7 @@ $('packCheckout').addEventListener('click', () => {
 });
 
 // ----- trade pack roster -----
-const KEYS = ['name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2','magnet','sticker'];
+const KEYS = ['name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2','magnet','sticker','bg','cut'];
 // Add-ons printed and shipped by Printful in their own envelope. Prices are set again on the server; these are for display.
 const ADDON = { magnet: { price: 9, inches: 4 }, sticker: { price: 5, inches: 3 }, ship: '4.99' };
 const addonsOf = (pets) => pets.flatMap((c, i) => ['magnet', 'sticker'].filter(k => c[k]).map(type => ({ pet: i, type, file: `addon-${String(i + 1).padStart(2, '0')}-${type}.png` })));
@@ -445,7 +501,7 @@ function giftPreview() {
   }, 350);
 }
 const MAXP = 18;
-const BLANK = { name: '', nickname: '', number: '', breed: '', years: '', position: 'Couch Captain', toy: '', snack: '', tagline: '', superpower: '', naps: '', zoomies: '', treats: '', memorial: false, photo1: '', photo2: '' };
+const BLANK = { name: '', nickname: '', number: '', breed: '', years: '', position: 'Couch Captain', toy: '', snack: '', tagline: '', superpower: '', naps: '', zoomies: '', treats: '', memorial: false, photo1: '', photo2: '', bg: '', cut: '' };
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('forever-roster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function saveP() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ type: P.type, pets: P.pets, gift: P.gift }, 'pack'); } catch {} }
 async function loadP() { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('pack'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
@@ -457,7 +513,7 @@ function startPack(type) {
 }
 function editPet(i) {
   if (i < 0 && P.pets.length >= MAXP) { $('packNote').textContent = 'A pack holds up to 18 different pets.'; return; }
-  Object.assign(S, i >= 0 ? P.pets[i] : { ...BLANK, team: COLORS[P.pets.length % COLORS.length][0] });
+  Object.assign(S, i >= 0 ? { bg: '', cut: '', ...P.pets[i] } : { ...BLANK, team: COLORS[P.pets.length % COLORS.length][0] });
   S.editing = i; S.mode = 'pack'; S.liveSide = 'front'; syncFields(); S.step = 1; show();
 }
 function drawPack() {
@@ -606,7 +662,7 @@ async function checkout(kind, pets, note, gift) {
       note.textContent = `Saving add-ons ${j + 1} of ${addons.length}…`;
       await put(addons[j].file, await addonPng(pets[addons[j].pet], addons[j].type), 'image/png');
     }
-    const order = { id, product: kind, addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
+    const order = { id, product: kind, addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; delete o.cut; return o; }) };
     await put('order.json', JSON.stringify(order, null, 2), 'application/json');
     try { localStorage.setItem('fr-last', id); } catch {}
     note.textContent = 'Opening secure checkout…';
@@ -666,8 +722,11 @@ async function renderSide(c, side) {
     ctx.textAlign = 'left'; ctx.fillText('FOREVER ROSTER', 17, 27);
     ctx.textAlign = 'right'; ctx.fillText(c.memorial ? 'HALL OF FAME' : 'ACTIVE ROSTER', 263, 27);
     const img = await loadImg(c.photo1);
+    const [bgImg, cutImg] = hasBg(c) ? await Promise.all([loadImg(`img/bg/${c.bg}.jpg`), loadImg(c.cut)]) : [null, null];
     ctx.save(); rr(ctx, 17, 35, 246, 283, 6); ctx.clip(); ctx.fillStyle = c.artBg || '#E9E4D8'; ctx.fillRect(17, 35, 246, 283);
-    if (img) cover(ctx, img, 17, 35, 246, 283); ctx.restore();
+    if (bgImg && cutImg) { cover(ctx, bgImg, 17, 35, 246, 283); cover(ctx, cutImg, 17, 35, 246, 283); }
+    else if (img) cover(ctx, img, 17, 35, 246, 283);
+    ctx.restore();
     rr(ctx, 17, 325, 246, 50, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
     ctx.font = `26px ${A}`; const fw = 253 - ctx.measureText('#' + c.number).width - 10 - 27;
     let fs = 21; do { ctx.font = `${fs}px ${A}`; } while (ctx.measureText(c.name).width > fw && --fs > 13);
