@@ -110,7 +110,8 @@ section.band{padding-block:36px 4px}section.band>h2{font-size:32px!important;mar
 footer{padding:20px 0}}
 .packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:14px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px}.pcard .mini{width:168px;height:235px;overflow:hidden}.pcard .mini>div{transform:scale(.6);transform-origin:0 0}
-.pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}.pcard .addons .chip{min-height:36px}
+.pcard .row{gap:6px}.pcard .chip{padding:4px 10px;font-size:12px}@media (max-width:440px){.packgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pcard .mini{width:140px;height:196px}.pcard .mini>div{transform:scale(.5)}.addpet{width:140px;height:196px}.pcard .addons{max-width:140px!important}.pcard .addons .chip{font-size:13px!important}}
+.pcard .addons{flex-direction:column;flex-wrap:nowrap;width:100%;max-width:168px;gap:6px}.pcard .addons .chip{width:100%;min-height:44px;font-size:13.5px;padding:0 8px}
 .giftbox{border:1px solid #e3dccd;border-radius:12px;padding:12px 14px;margin:4px 0 14px;max-width:620px;background:#fff}.giftbox label{font-weight:700;display:flex;gap:8px;align-items:center}.giftbox textarea{width:calc(100% - 110px);min-height:70px;margin-top:8px;font:inherit;padding:8px;border-radius:8px;border:1px solid #cfc7b6}
 .addprev{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px}.addprev figure{margin:0;flex:1 1 150px;max-width:230px}.addprev figcaption{font-size:13px;line-height:1.4;margin-top:8px}
 .addprev .stage{height:200px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -241,7 +242,7 @@ footer{padding:20px 0}}
 <p class="small" id="packFill"></p>
 <p class="small" id="packAddons"></p>
 <div class="addprev" id="addPrev"></div>
-<div class="giftbox"><label><input type="checkbox" id="giftOn"> Send this as a gift</label><div id="giftMore" hidden><img id="giftPrev" alt="Preview of the gift note card" style="float:right;width:96px;margin:8px 0 6px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)" hidden><textarea id="giftNote" maxlength="200" placeholder="Your note, e.g. Happy birthday, Sam! Love, Nick"></textarea><p class="small" id="giftHelp" style="margin:6px 0 0"></p></div></div>
+<div class="giftbox" id="giftBox" hidden><label><input type="checkbox" id="giftOn"> Send this as a gift</label><div id="giftMore" hidden><img id="giftPrev" alt="Preview of the gift note card" style="float:right;width:96px;margin:8px 0 6px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)" hidden><textarea id="giftNote" maxlength="200" placeholder="Your note, e.g. Happy birthday, Sam! Love, Nick"></textarea><p class="small" id="giftHelp" style="margin:6px 0 0"></p></div></div>
 <p class="small" id="packNote" role="status"></p>
 <div class="row"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" data-go="4">Back</button></div>
 </div>
@@ -383,7 +384,9 @@ const CONFIG = {
   // Makes a Stripe Checkout page for orders with add-ons (pack + magnets/stickers + add-on shipping).
   session: 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-checkout',
   // Which printer's file spec to render for: 'tgc' or 'spod'. One word to switch.
-  printer: 'spod'
+  printer: 'spod',
+  // Gift option (note card + no-price packing slips). Off until SuperiorPOD confirms their gift packing slip.
+  gift: false
 };
 // Print file specs. The card design is drawn in a 280 x 392 space that maps to the trimmed 2.5 x 3.5 in card;
 // each printer wants a different bleed around it. SuperiorPOD: 2.625 x 3.625 in canvas (1/16 in bleed), 300+ dpi.
@@ -409,7 +412,7 @@ $('approve').addEventListener('click', () => {
 });
 $('packCheckout').addEventListener('click', () => {
   if (!P.pets.length) { $('packNote').textContent = 'Add at least one pet first.'; return; }
-  checkout(P.type, P.pets, $('packNote'), P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
+  checkout(P.type, P.pets, $('packNote'), CONFIG.gift && P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
 });
 
 // ----- trade pack roster -----
@@ -468,6 +471,7 @@ function drawPack() {
   $('addPrev').innerHTML = n ? `<figure><div class="stage fridge"><div class="shape">${card(pick('magnet'), 'front')}</div></div><figcaption><b>Magnet · $${ADDON.magnet.price}</b><br>The card front, 4 in tall, cut to the card's shape. Flexible matte vinyl with a full magnetic back.</figcaption></figure><figure><div class="stage sheet"><div class="shape">${card(pick('sticker'), 'front')}</div></div><figcaption><b>Sticker · $${ADDON.sticker.price}</b><br>The card front, 3 in tall, cut to the card's shape. Durable vinyl, peel and stick.</figcaption></figure>` : '';
   $('packAddons').textContent = ad.length ? `Add-ons: ${ad.map(a => `${P.pets[a.pet].name || 'Pet ' + (a.pet + 1)} ${a.type}`).join(', ')}. Each one is that pet's card front. They ship separately in their own envelope, + $${ADDON.ship} shipping.` : 'Want a fridge magnet or sticker? Tap + Magnet or + Sticker under the pet you want on it.';
   // Gift: the note goes on a card in every pack (if the deck has a spare slot) and on the packing slips.
+  $('giftBox').hidden = !CONFIG.gift;
   const g = P.gift || {}; $('giftOn').checked = !!g.on; $('giftMore').hidden = !g.on;
   if ($('giftNote').value !== (g.note || '')) $('giftNote').value = g.note || '';
   giftPreview();
