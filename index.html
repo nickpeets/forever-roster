@@ -340,7 +340,7 @@ const TPL = {
     bg(ctx, c, x, y, w, h) { ctx.fillStyle = this.edge(c); ctx.fillRect(x, y, w, h); },
     async front(ctx, c) {
       const e = this.edge(c);
-      await photoIn(ctx, c.photo1, () => rr(ctx, 10, 10, 260, 302, 6), 10, 10, 260, 302, c.artBg);
+      await photoIn(ctx, c.photo1, () => rr(ctx, 10, 10, 260, 340, 6), 10, 10, 260, 340, c.artBg);
       // status tab
       ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; const tw = ctx.measureText(status(c)).width + 18;
       rr(ctx, 18, 18, tw, 20, 10); ctx.fillStyle = c.memorial ? INK : '#FFFFFF'; ctx.fill();
@@ -348,17 +348,15 @@ const TPL = {
       // number seal
       star(ctx, 234, 52, 33, 27, 16); ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
       ctx.textAlign = 'center'; ctx.fillStyle = c.memorial ? GOLD : INK; fitFont(ctx, '#' + c.number, 42, s => `${s}px ${FA}`, 21, 12); ctx.fillText('#' + c.number, 234, 60);
-      // ribbon nameplate
+      // ribbon nameplate: name plus position and breed, nothing below it, so the photo gets the room
       const tail = c.memorial ? '#A97E22' : '#CDBF9E';
       ctx.fillStyle = tail;
-      ctx.beginPath(); ctx.moveTo(0, 300); ctx.lineTo(36, 300); ctx.lineTo(36, 340); ctx.lineTo(0, 340); ctx.lineTo(13, 320); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(280, 300); ctx.lineTo(244, 300); ctx.lineTo(244, 340); ctx.lineTo(280, 340); ctx.lineTo(267, 320); ctx.closePath(); ctx.fill();
-      const g = ctx.createLinearGradient(0, 290, 0, 336); g.addColorStop(0, c.memorial ? '#F8E3A0' : '#FFFDF7'); g.addColorStop(1, c.memorial ? '#D9A93B' : '#E9DFC6');
-      ctx.fillStyle = g; ctx.fillRect(20, 290, 240, 46); ctx.strokeStyle = 'rgba(27,42,65,.25)'; ctx.lineWidth = 1; ctx.strokeRect(24, 294, 232, 38);
-      ctx.fillStyle = INK; fitFont(ctx, c.name, 214, s => `${s}px ${FA}`, 25, 12); ctx.fillText(c.name, 140, 322, 220);
-      // pawtograph and position
-      ctx.fillStyle = '#FFFFFF'; fitFont(ctx, c.name, 200, s => `${s}px ${FL}`, 19, 11); ctx.save(); ctx.translate(140, 358); ctx.rotate(-0.04); ctx.fillText(c.name, 0, 0); ctx.restore();
-      ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.globalAlpha = .92; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 140, 375, 240); ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
+      ctx.beginPath(); ctx.moveTo(0, 328); ctx.lineTo(36, 328); ctx.lineTo(36, 374); ctx.lineTo(0, 374); ctx.lineTo(13, 351); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(280, 328); ctx.lineTo(244, 328); ctx.lineTo(244, 374); ctx.lineTo(280, 374); ctx.lineTo(267, 351); ctx.closePath(); ctx.fill();
+      const g = ctx.createLinearGradient(0, 318, 0, 370); g.addColorStop(0, c.memorial ? '#F8E3A0' : '#FFFDF7'); g.addColorStop(1, c.memorial ? '#D9A93B' : '#E9DFC6');
+      ctx.fillStyle = g; ctx.fillRect(20, 318, 240, 52); ctx.strokeStyle = 'rgba(27,42,65,.25)'; ctx.lineWidth = 1; ctx.strokeRect(24, 322, 232, 44);
+      ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, c.name, 214, s => `${s}px ${FA}`, 24, 12); ctx.fillText(c.name, 140, 347, 220);
+      ctx.fillStyle = '#4A5568'; ctx.font = `700 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 140, 360, 220); ctx.letterSpacing = '0px';
       void e;
     },
     async back(ctx, c) {
