@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://foreverrostercards.com/img/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Custom Pet Trading Card Pack","brand":{"@type":"Brand","name":"Forever Roster"},"image":"https://foreverrostercards.com/img/og.jpg","description":"A printed pack of custom trading cards made from your pet's photos, with stats and a superpower. Memorial Hall of Fame style available.","offers":[{"@type":"Offer","name":"Trade Pack (18 cards)","price":"19.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://foreverrostercards.com/","shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"7.99","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted"}},{"@type":"Offer","name":"Double Pack (36 cards)","price":"29.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://foreverrostercards.com/","shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"7.99","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"}},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Lobster&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, a little tender — a keepsake, not a gimmick
    IDEA: a collectible card shop; the product sits in its clear case like a graded card
@@ -220,6 +220,8 @@ footer{padding:20px 0}}
 <div class="grid3" id="fields"></div>
 <label class="f" style="margin-top:12px">Superpower<textarea id="f-superpower" rows="2" maxlength="90"></textarea></label>
 <div class="grid3" id="stats" style="margin-top:12px"></div>
+<div style="font-size:13px;font-weight:700;margin:14px 0 8px">Card style</div>
+<div class="row" id="tpls"></div>
 <div style="font-size:13px;font-weight:700;margin:14px 0 8px">Team color</div>
 <div class="row" id="colors"></div>
 </div>
@@ -280,13 +282,13 @@ const S = {
   name: 'Biscuit', nickname: 'The Biscuit', number: '07', breed: 'Beagle mix', years: '2009 – 2023', position: 'Couch Captain',
   toy: 'Squeaky hedgehog', snack: 'String cheese', tagline: 'Eat. Nap. Bark. Repeat.',
   superpower: 'Can hear a cheese wrapper from three rooms away', naps: '9,412', zoomies: '1,208', treats: '.998',
-  team: '#1F4E8C', memorial: true, photo1: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format', photo2: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format',
+  tpl: 'ribbon', team: '#1F4E8C', memorial: true, photo1: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format', photo2: 'https://images.unsplash.com/photo-1750692115876-828f4f1b69e4?w=640&h=720&fit=crop&q=70&auto=format',
   art: 'dog', fur: '#C8873A', ear: '#7A4A22', artBg: '#CFE0EE', artBg2: '#E4EEF6'
 };
 const dogSVG = (c) => `<svg aria-hidden="true" viewBox="0 0 200 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${c.artBg}"/><circle cx="100" cy="100" r="78" fill="${c.artBg2}"/><path d="M30 210 Q100 140 170 210 Z" fill="${c.fur}"/><ellipse cx="58" cy="98" rx="20" ry="42" fill="${c.ear}" transform="rotate(18 58 98)"/><ellipse cx="142" cy="98" rx="20" ry="42" fill="${c.ear}" transform="rotate(-18 142 98)"/><ellipse cx="100" cy="106" rx="48" ry="54" fill="${c.fur}"/><ellipse cx="100" cy="134" rx="27" ry="21" fill="#F5EBDD"/><circle cx="82" cy="100" r="6" fill="#1B2A41"/><circle cx="118" cy="100" r="6" fill="#1B2A41"/><circle cx="84" cy="98" r="2" fill="#fff"/><circle cx="120" cy="98" r="2" fill="#fff"/><ellipse cx="100" cy="124" rx="10" ry="7" fill="#1B2A41"/><path d="M100 131 v7 M100 138 q-8 7 -14 0 M100 138 q8 7 14 0" stroke="#1B2A41" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M93 146 q7 12 14 0 z" fill="#E07A7A"/></svg>`;
 const catSVG = (c) => `<svg aria-hidden="true" viewBox="0 0 200 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${c.artBg}"/><circle cx="100" cy="100" r="78" fill="${c.artBg2}"/><path d="M30 210 Q100 140 170 210 Z" fill="${c.fur}"/><path d="M52 92 L60 34 L96 66 Z" fill="${c.fur}"/><path d="M148 92 L140 34 L104 66 Z" fill="${c.fur}"/><path d="M60 80 L64 48 L86 68 Z" fill="#F2B8B5"/><path d="M140 80 L136 48 L114 68 Z" fill="#F2B8B5"/><circle cx="100" cy="108" r="52" fill="${c.fur}"/><ellipse cx="80" cy="102" rx="8" ry="10" fill="#7BB36B"/><ellipse cx="120" cy="102" rx="8" ry="10" fill="#7BB36B"/><ellipse cx="80" cy="102" rx="2.5" ry="8" fill="#1B2A41"/><ellipse cx="120" cy="102" rx="2.5" ry="8" fill="#1B2A41"/><path d="M94 120 L106 120 L100 128 Z" fill="#E07A7A"/><path d="M100 128 v5 M100 133 q-6 5 -11 0 M100 133 q6 5 11 0" stroke="#1B2A41" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M62 122 L84 126 M62 132 L84 130 M138 122 L116 126 M138 132 L116 130" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
 const lab = 'font-size:10px;font-weight:800;letter-spacing:.08em';
-function card(c, side) {
+function classicCard(c, side) {
   const m = c.memorial, t = c.team;
   const outer = `width:280px;height:392px;border-radius:14px;padding:9px;background:${m ? '#D9A93B' : '#fff'};box-shadow:0 8px 22px rgba(27,42,65,.2);font-family:Inter,sans-serif;color:#1B2A41;text-align:left`;
   if (side === 'back') {
@@ -306,6 +308,227 @@ function card(c, side) {
 <div style="flex:1;min-height:0;border-radius:6px;overflow:hidden;background:${c.artBg}">${art}</div>
 <div style="background:#fff;border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><div style="font-family:'Alfa Slab One',serif;font-size:21px;line-height:1.05">${esc(c.name)}</div><div style="font-size:11px;color:#4A5568;margin-top:3px;font-weight:600">${esc(c.position)} · ${esc(c.breed)}</div></div><div style="font-family:'Alfa Slab One',serif;font-size:26px;color:${t};line-height:1;flex-shrink:0">#${esc(c.number)}</div></div></div></div>`;
 }
+// ----- card templates -----
+// Each template draws one side in the 280 x 392 card space (the trimmed 2.5 x 3.5 in card).
+// bg() fills the area around the card, bleed included; front()/back() draw the card itself.
+const TPLS = [['ribbon', 'Classic Ribbon'], ['rookie', 'Rookie Starburst'], ['retro', "Retro '70s"]];
+const FA = "'Alfa Slab One', Georgia, serif", FB = "'Bebas Neue', 'Arial Narrow', sans-serif", FL = "'Lobster', cursive", FI = 'Inter, sans-serif';
+const INK = '#1B2A41', GOLD = '#D9A93B', CREAM = '#FBF6EA';
+const imgCache = new Map();
+const loadImgC = (src) => { if (!src) return Promise.resolve(null); if (!imgCache.has(src)) { imgCache.set(src, loadImg(src)); if (imgCache.size > 60) imgCache.delete(imgCache.keys().next().value); } return imgCache.get(src); };
+function star(ctx, x, y, ro, ri, n) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / n; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
+function fitFont(ctx, text, maxW, font, max, min) { let s = max; do { ctx.font = font(s); } while (ctx.measureText(text).width > maxW && --s > min); return s; }
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
+function circ(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+async function photoIn(ctx, src, pathFn, x, y, w, h, fill) {
+  const img = await loadImgC(src); ctx.save(); pathFn(); ctx.clip(); ctx.fillStyle = fill || '#E9E4D8'; ctx.fillRect(x, y, w, h); if (img) cover(ctx, img, x, y, w, h); ctx.restore();
+}
+// Wraps text into the room left, stepping the size down until it fits above `bottom`.
+function fitLines(ctx, text, maxW, y, bottom, font, sizes, maxLines) {
+  let r;
+  for (const s of sizes) { ctx.font = font(s); const lh = Math.round(s * 1.2), lines = wrap(ctx, text || '', maxW); r = { s, lh, lines: lines.slice(0, maxLines) }; if (lines.length <= maxLines && y + (lines.length - 1) * lh <= bottom) return r; }
+  r.lines = r.lines.filter((_, i) => y + i * r.lh <= bottom); return r;
+}
+function paw(ctx, x, y, r, color) { ctx.fillStyle = color; circ(ctx, x, y + r * .35, r * .55); ctx.fill(); [[-.6, -.3], [-.2, -.65], [.2, -.65], [.6, -.3]].forEach(([dx, dy]) => { circ(ctx, x + dx * r, y + dy * r, r * .22); ctx.fill(); }); }
+function labelVal(ctx, l, v, x, y, w, lc) { ctx.textAlign = 'left'; ctx.fillStyle = lc; ctx.font = `800 8.5px ${FI}`; ctx.fillText(l, x, y); ctx.fillStyle = INK; fitFont(ctx, v || '', w, s => `600 ${s}px ${FI}`, 12, 9); ctx.fillText(v || '', x, y + 13, w); }
+const status = (c) => c.memorial ? 'HALL OF FAME' : 'ACTIVE ROSTER';
+const foot = (c) => c.memorial ? 'IN LOVING MEMORY' : 'STILL GOING STRONG';
+
+const TPL = {
+  ribbon: {
+    edge: (c) => c.memorial ? GOLD : c.team,
+    bg(ctx, c, x, y, w, h) { ctx.fillStyle = this.edge(c); ctx.fillRect(x, y, w, h); },
+    async front(ctx, c) {
+      const e = this.edge(c);
+      await photoIn(ctx, c.photo1, () => rr(ctx, 10, 10, 260, 302, 6), 10, 10, 260, 302, c.artBg);
+      // status tab
+      ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; const tw = ctx.measureText(status(c)).width + 18;
+      rr(ctx, 18, 18, tw, 20, 10); ctx.fillStyle = c.memorial ? INK : '#FFFFFF'; ctx.fill();
+      ctx.fillStyle = c.memorial ? GOLD : INK; ctx.textAlign = 'left'; ctx.fillText(status(c), 27, 31.5); ctx.letterSpacing = '0px';
+      // number seal
+      star(ctx, 234, 52, 33, 27, 16); ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = c.memorial ? GOLD : INK; fitFont(ctx, '#' + c.number, 42, s => `${s}px ${FA}`, 21, 12); ctx.fillText('#' + c.number, 234, 60);
+      // ribbon nameplate
+      const tail = c.memorial ? '#A97E22' : '#CDBF9E';
+      ctx.fillStyle = tail;
+      ctx.beginPath(); ctx.moveTo(0, 300); ctx.lineTo(36, 300); ctx.lineTo(36, 340); ctx.lineTo(0, 340); ctx.lineTo(13, 320); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(280, 300); ctx.lineTo(244, 300); ctx.lineTo(244, 340); ctx.lineTo(280, 340); ctx.lineTo(267, 320); ctx.closePath(); ctx.fill();
+      const g = ctx.createLinearGradient(0, 290, 0, 336); g.addColorStop(0, c.memorial ? '#F8E3A0' : '#FFFDF7'); g.addColorStop(1, c.memorial ? '#D9A93B' : '#E9DFC6');
+      ctx.fillStyle = g; ctx.fillRect(20, 290, 240, 46); ctx.strokeStyle = 'rgba(27,42,65,.25)'; ctx.lineWidth = 1; ctx.strokeRect(24, 294, 232, 38);
+      ctx.fillStyle = INK; fitFont(ctx, c.name, 214, s => `${s}px ${FA}`, 25, 12); ctx.fillText(c.name, 140, 322, 220);
+      // pawtograph and position
+      ctx.fillStyle = '#FFFFFF'; fitFont(ctx, c.name, 200, s => `${s}px ${FL}`, 19, 11); ctx.save(); ctx.translate(140, 358); ctx.rotate(-0.04); ctx.fillText(c.name, 0, 0); ctx.restore();
+      ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.globalAlpha = .92; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 140, 375, 240); ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
+      void e;
+    },
+    async back(ctx, c) {
+      const e = this.edge(c), dark = c.memorial ? INK : shade(c.team, -.3);
+      rr(ctx, 10, 10, 260, 372, 7); ctx.fillStyle = CREAM; ctx.fill();
+      // header ribbon
+      ctx.fillStyle = shade(c.memorial ? INK : c.team, -.35);
+      ctx.beginPath(); ctx.moveTo(14, 28); ctx.lineTo(34, 28); ctx.lineTo(34, 62); ctx.lineTo(14, 62); ctx.lineTo(23, 45); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(266, 28); ctx.lineTo(246, 28); ctx.lineTo(246, 62); ctx.lineTo(266, 62); ctx.lineTo(257, 45); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c.memorial ? INK : c.team; ctx.fillRect(24, 20, 232, 36);
+      const num = ' #' + c.number; ctx.font = `17px ${FA}`; const nw = ctx.measureText(num).width;
+      fitFont(ctx, c.name, 212 - nw, s => `${s}px ${FA}`, 19, 11); const w1 = ctx.measureText(c.name).width;
+      ctx.textAlign = 'left'; const x0 = 140 - (w1 + nw) / 2; ctx.fillStyle = '#FFFFFF'; ctx.fillText(c.name, x0, 45);
+      ctx.font = `17px ${FA}`; ctx.fillStyle = '#F2C14E'; ctx.fillText(num, x0 + w1, 45);
+      // round photo
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 66, 106, 38), 28, 68, 76, 76, c.artBg2);
+      circ(ctx, 66, 106, 38); ctx.lineWidth = 3; ctx.strokeStyle = e; ctx.stroke(); circ(ctx, 66, 106, 42); ctx.lineWidth = 1; ctx.strokeStyle = GOLD; ctx.stroke();
+      ctx.fillStyle = dark; fitFont(ctx, `“${c.nickname}”`, 146, s => `${s}px ${FL}`, 16, 10); ctx.fillText(`“${c.nickname}”`, 118, 84, 148);
+      labelVal(ctx, 'BREED', c.breed, 118, 102, 146, '#6B6455'); labelVal(ctx, 'SEASONS', c.years, 118, 130, 146, '#6B6455');
+      // superpower plaque (notched corners)
+      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 218).slice(0, 3), y0 = 154, ph = 24 + sp.length * 14.5;
+      const n = 7; ctx.beginPath(); ctx.moveTo(18 + n, y0); ctx.lineTo(262 - n, y0); ctx.lineTo(262, y0 + n); ctx.lineTo(262, y0 + ph - n); ctx.lineTo(262 - n, y0 + ph); ctx.lineTo(18 + n, y0 + ph); ctx.lineTo(18, y0 + ph - n); ctx.lineTo(18, y0 + n); ctx.closePath();
+      ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = e; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = dark; ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText('SUPERPOWER', 30, y0 + 14); ctx.letterSpacing = '0px';
+      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 30, y0 + 29 + i * 14.5));
+      // stat medals
+      const cy = y0 + ph + 28; ctx.textAlign = 'center';
+      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => {
+        const x = 60 + i * 80; star(ctx, x, cy, 25, 21, 14); ctx.fillStyle = c.memorial ? GOLD : c.team; ctx.fill(); circ(ctx, x, cy, 18); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.fillStyle = INK; fitFont(ctx, v || '', 32, s => `800 ${s}px ${FI}`, 13, 8); ctx.fillText(v || '', x, cy + 4.5);
+        ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 37); });
+      // favorites with paw bullets
+      let y = cy + 51; ctx.textAlign = 'left';
+      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { paw(ctx, 24, y - 4, 6, e); ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 34, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 34 + lw, y, 226 - lw); y += 16; });
+      // tagline
+      y += 3; ctx.fillStyle = dark; const t = fitLines(ctx, c.tagline, 236, y, 351, s => `italic 700 ${s}px ${FI}`, [12, 11, 10, 9], 2); ctx.font = `italic 700 ${t.s}px ${FI}`; t.lines.forEach((l, i) => ctx.fillText(l, 22, y + i * t.lh, 236));
+      ctx.strokeStyle = '#DDD5C3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, 358); ctx.lineTo(260, 358); ctx.stroke();
+      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(foot(c), 22, 372); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 258, 372); ctx.letterSpacing = '0px';
+    }
+  },
+  rookie: {
+    bg(ctx, c, x, y, w, h) {
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      (c.memorial ? ['#B8862B', '#F6D77A', '#C99A3A', '#FBE9A8', '#B8862B'] : ['#FF5A5F', '#FFB400', '#3DDC97', '#2EA7FF', '#9B5DE5']).forEach((col, i, a) => g.addColorStop(i / (a.length - 1), col));
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    },
+    async front(ctx, c) {
+      await photoIn(ctx, c.photo1, () => rr(ctx, 9, 9, 262, 374, 8), 9, 9, 262, 374, c.artBg);
+      ctx.save(); rr(ctx, 9, 9, 262, 374, 8); ctx.clip();
+      // slanted name stripe
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 322); ctx.lineTo(280, 298); ctx.lineTo(280, 352); ctx.lineTo(0, 376); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.beginPath(); ctx.moveTo(0, 376); ctx.lineTo(280, 352); ctx.lineTo(280, 358); ctx.lineTo(0, 382); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(140, 340); ctx.rotate(-Math.atan(24 / 280));
+      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.letterSpacing = '1px'; fitFont(ctx, c.name.toUpperCase(), 236, s => `${s}px ${FB}`, 36, 16); ctx.fillText(c.name.toUpperCase(), 0, 0, 240);
+      ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1.5px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 0, 15, 230); ctx.letterSpacing = '0px'; ctx.restore();
+      ctx.restore();
+      // starburst number
+      star(ctx, 54, 56, 38, 30, 18); ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, '#' + c.number, 50, s => `${s}px ${FA}`, 24, 13); ctx.fillText('#' + c.number, 54, 65);
+      // pennant
+      const pt = c.memorial ? 'HALL OF FAME' : 'ROOKIE';
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(271, 24); ctx.lineTo(271, 56); ctx.lineTo(176, 40); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'right'; ctx.letterSpacing = '1px'; fitFont(ctx, pt, 70, s => `${s}px ${FB}`, 15, 9); ctx.fillText(pt, 264, 45); ctx.letterSpacing = '0px';
+    },
+    async back(ctx, c) {
+      rr(ctx, 9, 9, 262, 374, 8); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.save(); rr(ctx, 9, 9, 262, 374, 8); ctx.clip();
+      // slanted header
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(280, 0); ctx.lineTo(280, 46); ctx.lineTo(0, 66); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(22, 46); ctx.rotate(-Math.atan(20 / 280)); ctx.textAlign = 'left'; ctx.letterSpacing = '1px';
+      const num = '  #' + c.number; ctx.font = `30px ${FB}`; const nw = ctx.measureText(num).width;
+      fitFont(ctx, c.name.toUpperCase(), 236 - nw, s => `${s}px ${FB}`, 32, 16); const w1 = ctx.measureText(c.name.toUpperCase()).width;
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText(c.name.toUpperCase(), 0, 0); ctx.font = `30px ${FB}`; ctx.fillStyle = '#FFD23F'; ctx.fillText(num, w1, 0); ctx.letterSpacing = '0px'; ctx.restore();
+      // starburst photo
+      star(ctx, 70, 114, 46, 40, 22); ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.fill();
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 70, 114, 35), 35, 79, 70, 70, c.artBg2);
+      circ(ctx, 70, 114, 35); ctx.lineWidth = 3; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = c.team; fitFont(ctx, `“${c.nickname}”`, 140, s => `${s}px ${FL}`, 16, 10); ctx.fillText(`“${c.nickname}”`, 126, 96, 142);
+      ctx.fillStyle = INK; fitFont(ctx, c.position, 140, s => `700 ${s}px ${FI}`, 12, 9); ctx.fillText(c.position, 126, 114, 142);
+      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(status(c), 126, 130); ctx.letterSpacing = '0px';
+      // big stats
+      ctx.textAlign = 'center';
+      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 58 + i * 82; ctx.fillStyle = INK; fitFont(ctx, v || '', 76, s => `${s}px ${FB}`, 32, 16); ctx.fillText(v || '', x, 192); ctx.fillStyle = c.team; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(h, x, 204); ctx.letterSpacing = '0px'; });
+      // superpower bar
+      ctx.font = `11.5px ${FI}`; const sp = wrap(ctx, c.superpower, 230).slice(0, 3), sy = 208, sh = 24 + sp.length * 13;
+      ctx.fillStyle = c.team; ctx.fillRect(0, sy, 280, sh);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#FFD23F'; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 22, sy + 16); ctx.letterSpacing = '0px';
+      ctx.fillStyle = '#FFFFFF'; ctx.font = `11.5px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 22, sy + 30 + i * 13));
+      // 2x2 facts
+      const gy = sy + sh + 14;
+      [['BREED', c.breed], ['SEASONS', c.years], ['FAVORITE TOY', c.toy], ['FAVORITE SNACK', c.snack]].forEach(([l, v], i) => labelVal(ctx, l, v, 22 + (i % 2) * 122, gy + Math.floor(i / 2) * 27, 112, c.team));
+      // tagline band
+      const bt = Math.min(334, Math.max(326, gy + 46));
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(0, bt + 10); ctx.lineTo(280, bt); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; const t = fitLines(ctx, c.tagline, 236, bt + 22, 366, s => `${s}px ${FL}`, [15, 13, 12, 11, 10], 2);
+      ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 140, bt + 22 + i * t.lh, 240));
+      ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.font = `11px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(`FOREVER ROSTER · ${foot(c)}`, 140, 379); ctx.letterSpacing = '0px';
+      ctx.restore();
+    }
+  },
+  retro: {
+    edge: (c) => c.memorial ? GOLD : c.team,
+    bg(ctx, c, x, y, w, h) {
+      ctx.fillStyle = this.edge(c); ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(255,255,255,.2)';
+      for (let yy = y + 4; yy < y + h; yy += 9) for (let xx = x + 4 + ((Math.round((yy - y) / 9)) % 2) * 4.5; xx < x + w; xx += 9) { circ(ctx, xx, yy, 1.9); ctx.fill(); }
+    },
+    panel(ctx, c) { rr(ctx, 12, 12, 256, 368, 16); ctx.fillStyle = '#F3E2BF'; ctx.fill(); rr(ctx, 17, 17, 246, 358, 12); ctx.strokeStyle = this.edge(c); ctx.lineWidth = 1.5; ctx.stroke(); },
+    wave(ctx, x0, x1, y, amp, waves, dir) { const w = (x1 - x0) / waves; for (let i = 0; i < waves; i++) { const a = x0 + i * w; ctx.bezierCurveTo(a + w * .25, y + amp * dir, a + w * .75, y - amp * dir, a + w, y); } },
+    async front(ctx, c) {
+      const e = this.edge(c); this.panel(ctx, c);
+      const path = () => { ctx.beginPath(); ctx.moveTo(24, 38); ctx.arcTo(24, 24, 38, 24, 14); ctx.arcTo(256, 24, 256, 38, 14); ctx.lineTo(256, 286); ctx.lineTo(256, 286); const pts = []; void pts;
+        // wavy bottom, right to left
+        const waves = 4, w = 232 / waves; for (let i = 0; i < waves; i++) { const a = 256 - i * w; ctx.bezierCurveTo(a - w * .25, 296, a - w * .75, 276, a - w, 286); } ctx.closePath(); };
+      await photoIn(ctx, c.photo1, path, 24, 24, 232, 272, c.artBg);
+      path(); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
+      // number badge
+      circ(ctx, 232, 316, 26); ctx.fillStyle = e; ctx.fill(); circ(ctx, 232, 316, 22); ctx.strokeStyle = '#F3E2BF'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#F3E2BF'; fitFont(ctx, '#' + c.number, 38, s => `${s}px ${FA}`, 18, 10); ctx.fillText('#' + c.number, 232, 323);
+      // script name
+      ctx.textAlign = 'left'; ctx.fillStyle = c.memorial ? INK : e; fitFont(ctx, c.name, 168, s => `${s}px ${FL}`, 32, 14); ctx.fillText(c.name, 28, 330, 172);
+      ctx.fillStyle = INK; ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 29, 349, 168);
+      ctx.fillStyle = c.memorial ? INK : e; ctx.font = `12px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText('FOREVER ROSTER', 29, 366); ctx.textAlign = 'right'; ctx.fillText(status(c), 251, 366); ctx.letterSpacing = '0px';
+    },
+    async back(ctx, c) {
+      const e = this.edge(c), txt = c.memorial ? INK : e; this.panel(ctx, c);
+      // two-tone header
+      rr(ctx, 24, 24, 232, 42, 10); ctx.fillStyle = e; ctx.fill();
+      const num = '#' + c.number; ctx.font = `15px ${FA}`; const nw = ctx.measureText(num).width;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#FFF8EA'; fitFont(ctx, c.name, 200 - nw, s => `${s}px ${FL}`, 24, 12); ctx.fillText(c.name, 36, 53, 204 - nw);
+      ctx.textAlign = 'right'; ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.font = `15px ${FA}`; ctx.fillText(num, 244, 51);
+      // wavy cream panel
+      ctx.beginPath(); ctx.moveTo(24, 80); this.wave(ctx, 24, 256, 80, 6, 4, 1); ctx.lineTo(256, 368); ctx.lineTo(24, 368); ctx.closePath(); ctx.fillStyle = '#FFF8EA'; ctx.fill();
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 214, 122, 32), 182, 90, 64, 64, c.artBg2);
+      circ(ctx, 214, 122, 32); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = txt; fitFont(ctx, `“${c.nickname}”`, 140, s => `${s}px ${FL}`, 15, 10); ctx.fillText(`“${c.nickname}”`, 34, 106, 142);
+      labelVal(ctx, 'BREED', c.breed, 34, 124, 138, txt); labelVal(ctx, 'SEASONS', c.years, 34, 152, 138, txt);
+      // superpower
+      ctx.fillStyle = txt; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 34, 186); ctx.letterSpacing = '0px';
+      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 212).slice(0, 3); sp.forEach((l, i) => ctx.fillText(l, 34, 201 + i * 14.5));
+      // round stat badges
+      const cy = 201 + (sp.length - 1) * 14.5 + 30; ctx.textAlign = 'center';
+      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 70 + i * 70; circ(ctx, x, cy, 21); ctx.fillStyle = e; ctx.fill(); circ(ctx, x, cy, 17.5); ctx.setLineDash([2, 2]); ctx.strokeStyle = '#FFF8EA'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#FFF8EA'; fitFont(ctx, v || '', 30, s => `${s}px ${FB}`, 19, 10); ctx.fillText(v || '', x, cy + 6.5); ctx.fillStyle = INK; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 32); });
+      let y = cy + 47; ctx.textAlign = 'left';
+      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 34, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 34 + lw, y, 212 - lw); y += 14; });
+      y += 4; ctx.fillStyle = txt; const t = fitLines(ctx, c.tagline, 212, y, 351, s => `${s}px ${FL}`, [14, 13, 12, 11, 10, 9], 2); ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 34, y + i * t.lh, 212));
+      ctx.fillStyle = txt; ctx.font = `11px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(foot(c), 34, 360); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 246, 360); ctx.letterSpacing = '0px';
+    }
+  }
+};
+const tplOf = (c) => TPL[c.tpl] || TPL.ribbon;
+async function fontsReady() { await Promise.all(["21px 'Alfa Slab One'", "30px 'Bebas Neue'", "20px 'Lobster'", '700 11px Inter', '800 11px Inter', 'italic 700 11px Inter', '600 11px Inter', '11px Inter'].map(f => document.fonts.load(f))); }
+// Screen preview: the same drawing as the print file, without bleed.
+async function renderPreview(c, side, scale = 2) {
+  await fontsReady();
+  const cv = document.createElement('canvas'); cv.width = 280 * scale; cv.height = 392 * scale;
+  const ctx = cv.getContext('2d'); ctx.scale(scale, scale); const T = tplOf(c);
+  T.bg(ctx, c, 0, 0, 280, 392); await T[side](ctx, c); return cv;
+}
+let cardSeq = 0;
+function card(c, side) {
+  const id = 'fc' + (++cardSeq), snap = { ...c };
+  setTimeout(async () => {
+    const el = document.getElementById(id); if (!el) return;
+    try { const cv = await renderPreview(snap, side); if (el.isConnected) el.src = cv.toDataURL('image/jpeg', 0.9); }
+    catch { if (el.isConnected) el.parentElement.outerHTML = classicCard(snap, side); }
+  }, 0);
+  return `<div class="fc"><img id="${id}" alt="${side === 'front' ? esc(c.name) + ' card front' : esc(c.name) + ' card back'}" style="width:280px;height:392px;border-radius:12px;box-shadow:0 8px 22px rgba(27,42,65,.2);display:block;background:#E9E4D8"></div>`;
+}
+
 function slab(c, side) {
   const m = c.memorial;
   return `<div style="width:320px;border-radius:18px;padding:12px;background:#E8EEF4;border:2px solid #C3CEDB;box-shadow:0 18px 40px rgba(27,42,65,.22),inset 0 0 0 4px rgba(255,255,255,.7);display:flex;flex-direction:column;gap:12px;text-align:left">
@@ -313,12 +536,12 @@ function slab(c, side) {
 <div style="border-radius:10px;background:#F4F7FA;border:1px solid #D3DCE6;padding:8px;display:flex;justify-content:center">${card(c, side)}</div></div>`;
 }
 const samples = [
-  ["Memorial edition · gold border", { ...S, name: 'Luna', nickname: 'Snow Nose', number: '01', years: 'Forever a good girl', position: 'Snow Inspector', breed: 'Shepherd mix', team: '#1F4E8C', memorial: true, photo1: 'img/luna.jpg', photo2: '' }],
-  ['Memorial edition · laser eyes included', { ...S, name: 'Bing', nickname: 'Laser Eyes', number: '88', years: 'Still undefeated', position: 'Head of Security', breed: 'Border collie', team: '#2F6B45', memorial: true, photo1: 'img/bing.jpg', photo2: '' }],
-  ['Active roster · real tough guy', { ...S, name: 'Stevie Ray', nickname: 'Plays by Feel', superpower: 'Finds the treat drawer with his eyes closed', number: '13', years: 'Since forever', position: 'Mailman Heckler', breed: 'Pug mix', team: '#B5600F', memorial: false, photo1: 'img/stevie-ray.jpg', photo2: '' }],
-  ['Active roster · still with us', { ...S, name: 'Mochi', nickname: 'Little Laugh', number: '22', years: '2019 – present', position: 'Snack Inspector', breed: 'Tabby', team: '#5B3F8C', memorial: false, photo1: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }],
-  ['Active roster · any team color', { ...S, name: 'Frank', nickname: 'Upside Down Frank', number: '99', years: '2020 – present', position: 'Gravity Tester', breed: 'Pug', team: '#B5600F', memorial: false, photo1: 'https://images.unsplash.com/photo-1632669671776-cefd05baca87?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }],
-  ['Memorial edition · any team color', { ...S, name: 'Peanut', nickname: 'The Blep', number: '04', years: '2011 – 2024', position: 'Head of Security', breed: 'French bulldog', team: '#B23A2E', memorial: true, photo1: 'https://images.unsplash.com/photo-1670394133525-96fc5d1b1cb8?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }]
+  ["Memorial edition · gold border", { ...S, tpl: 'ribbon', name: 'Luna', nickname: 'Snow Nose', number: '01', years: 'Forever a good girl', position: 'Snow Inspector', breed: 'Shepherd mix', team: '#1F4E8C', memorial: true, photo1: 'img/luna.jpg', photo2: '' }],
+  ['Memorial edition · laser eyes included', { ...S, tpl: 'rookie', name: 'Bing', nickname: 'Laser Eyes', number: '88', years: 'Still undefeated', position: 'Head of Security', breed: 'Border collie', team: '#2F6B45', memorial: true, photo1: 'img/bing.jpg', photo2: '' }],
+  ['Active roster · real tough guy', { ...S, tpl: 'retro', name: 'Stevie Ray', nickname: 'Plays by Feel', superpower: 'Finds the treat drawer with his eyes closed', number: '13', years: 'Since forever', position: 'Mailman Heckler', breed: 'Pug mix', team: '#B5600F', memorial: false, photo1: 'img/stevie-ray.jpg', photo2: '' }],
+  ['Active roster · still with us', { ...S, tpl: 'rookie', name: 'Mochi', nickname: 'Little Laugh', number: '22', years: '2019 – present', position: 'Snack Inspector', breed: 'Tabby', team: '#5B3F8C', memorial: false, photo1: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }],
+  ['Active roster · any team color', { ...S, tpl: 'retro', name: 'Frank', nickname: 'Upside Down Frank', number: '99', years: '2020 – present', position: 'Gravity Tester', breed: 'Pug', team: '#B5600F', memorial: false, photo1: 'https://images.unsplash.com/photo-1632669671776-cefd05baca87?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }],
+  ['Memorial edition · any team color', { ...S, tpl: 'ribbon', name: 'Peanut', nickname: 'The Blep', number: '04', years: '2011 – 2024', position: 'Head of Security', breed: 'French bulldog', team: '#B23A2E', memorial: true, photo1: 'https://images.unsplash.com/photo-1670394133525-96fc5d1b1cb8?w=640&h=720&fit=crop&q=70&auto=format', photo2: '' }]
 ];
 const $ = (id) => document.getElementById(id);
 $('roster').innerHTML = samples.map(([cap, c]) => `<figure>${card(c, 'front')}<figcaption>${cap}</figcaption></figure>`).join('');
@@ -343,11 +566,12 @@ $('stats').innerHTML = [['naps','Career naps'],['zoomies','Zoomies'],['treats','
 });
 const COLORS = [['#1F4E8C','Blue'],['#B23A2E','Red'],['#2F6B45','Green'],['#5B3F8C','Purple'],['#B5600F','Orange']];
 function drawChoices() {
+  $('tpls').innerHTML = TPLS.map(([v, n]) => `<button type="button" class="chip" aria-pressed="${(S.tpl || 'ribbon') === v}" data-tpl="${v}">${n}</button>`).join('');
   $('colors').innerHTML = COLORS.map(([c, n]) => `<button type="button" class="sw" aria-label="${n}" aria-pressed="${c === S.team}" data-c="${c}" style="background:${c}"></button>`).join('');
   $('who').innerHTML = [['Over the rainbow bridge', 1], ['Still with us', 0]].map(([l, v]) => `<button type="button" class="chip" aria-pressed="${!!v === S.memorial}" data-m="${v}">${l}</button>`).join('');
 }
 $('fields').insertAdjacentHTML('afterend', '<p id="tagWarn" role="status" style="display:none;margin:6px 0 0;color:#B23A2E;font-size:13px;font-weight:600">The tagline is too long to fit with this superpower. Shorten one of them.</p>');
-function tagWarn() { $('tagWarn').style.display = tagFit(S).ok ? 'none' : 'block'; }
+function tagWarn() { $('tagWarn').style.display = 'none'; } // the templates shrink long text to fit
 function drawLive() { $('live').innerHTML = card(S, S.liveSide); }
 function flip(el, fn) {
   el.classList.add('flipping');
@@ -368,6 +592,7 @@ function show() {
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) { S.step = +g.dataset.go; if (S.step === 0 || g.closest('#v0')) S.mode = 'single'; show(); return; }
+  const tp = e.target.closest('[data-tpl]'); if (tp) { S.tpl = tp.dataset.tpl; drawChoices(); drawLive(); return; }
   const c = e.target.closest('[data-c]'); if (c) { S.team = c.dataset.c; drawChoices(); drawLive(); return; }
   const m = e.target.closest('[data-m]'); if (m) { S.memorial = m.dataset.m === '1'; drawChoices(); drawLive(); }
 });
@@ -433,7 +658,7 @@ $('packCheckout').addEventListener('click', () => {
 });
 
 // ----- trade pack roster -----
-const KEYS = ['name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2','magnet','sticker'];
+const KEYS = ['tpl','name','nickname','number','breed','years','position','toy','snack','tagline','superpower','naps','zoomies','treats','team','memorial','photo1','photo2','art','fur','ear','artBg','artBg2','magnet','sticker'];
 // Add-ons printed and shipped by Printful in their own envelope. Prices are set again on the server; these are for display.
 const ADDON = { magnet: { price: 9, inches: 4 }, sticker: { price: 5, inches: 3 }, ship: '4.99' };
 const addonsOf = (pets) => pets.flatMap((c, i) => ['magnet', 'sticker'].filter(k => c[k]).map(type => ({ pet: i, type, file: `addon-${String(i + 1).padStart(2, '0')}-${type}.png` })));
@@ -633,7 +858,7 @@ async function checkout(kind, pets, note, gift) {
   } catch (err) { note.textContent = 'Something went wrong saving your cards. Please try again.'; }
 }
 // Lets the Etsy order sync (tools/etsy_sync.mjs, run headless) build decks with this exact renderer.
-window.FR = { deckPdf: (...a) => deckPdf(...a), petOf: (c) => petOf(c), COLORS, printer: () => PR.id };
+window.FR = { deckPdf: (...a) => deckPdf(...a), petOf: (c) => petOf(c), COLORS, printer: () => PR.id, preview: (c, side, k) => renderPreview(c, side, k), renderSide: (c, side) => renderSide(c, side) };
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function cover(ctx, img, x, y, w, h) {
@@ -673,61 +898,11 @@ async function printProof() {
   }
 }
 async function renderSide(c, side) {
-  await Promise.all([document.fonts.load("21px 'Alfa Slab One'"), document.fonts.load('700 11px Inter'), document.fonts.load('italic 11px Inter')]);
+  await fontsReady();
   const cv = document.createElement('canvas'); cv.width = PR.w; cv.height = PR.h;
-  const ctx = cv.getContext('2d'), k = PR.trim / 280;
-  ctx.fillStyle = c.memorial ? '#D9A93B' : '#FFFFFF'; ctx.fillRect(0, 0, PR.w, PR.h);
+  const ctx = cv.getContext('2d'), k = PR.trim / 280, b = PR.bleed / k, T = tplOf(c);
   ctx.translate(PR.bleed, PR.bleed); ctx.scale(k, k);
-  const t = c.team, ink = '#1B2A41', A = "'Alfa Slab One', Georgia, serif";
-  if (side === 'front') {
-    rr(ctx, 9, 9, 262, 374, 9); ctx.fillStyle = t; ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11px Inter, sans-serif'; ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left'; ctx.fillText('FOREVER ROSTER', 17, 27);
-    ctx.textAlign = 'right'; ctx.fillText(c.memorial ? 'HALL OF FAME' : 'ACTIVE ROSTER', 263, 27);
-    const img = await loadImg(c.photo1);
-    ctx.save(); rr(ctx, 17, 35, 246, 283, 6); ctx.clip(); ctx.fillStyle = c.artBg || '#E9E4D8'; ctx.fillRect(17, 35, 246, 283);
-    if (img) cover(ctx, img, 17, 35, 246, 283); ctx.restore();
-    rr(ctx, 17, 325, 246, 50, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.font = `26px ${A}`; const fw = 253 - ctx.measureText('#' + c.number).width - 10 - 27;
-    let fs = 21; do { ctx.font = `${fs}px ${A}`; } while (ctx.measureText(c.name).width > fw && --fs > 13);
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.fillText(c.name, 27, 349, fw);
-    ctx.fillStyle = '#4A5568'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(`${c.position} · ${c.breed}`, 27, 366, fw);
-    ctx.textAlign = 'right'; ctx.fillStyle = t; ctx.font = `26px ${A}`; ctx.fillText('#' + c.number, 253, 361);
-  } else {
-    rr(ctx, 9, 9, 262, 374, 9); ctx.fillStyle = '#F7F2E6'; ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; // Name and jersey number sit left of the photo: shrink, then wrap to two lines, so they never run under it.
-    const toks = [...String(c.name).split(/\s+/).filter(Boolean), '#' + c.number]; let ns = 19, nl;
-    do { ns--; ctx.font = `${ns}px ${A}`; nl = [[]];
-      for (const w of toks) { const cur = nl[nl.length - 1]; if (cur.length && ctx.measureText([...cur, w].join(' ')).width > 148) nl.push([w]); else cur.push(w); }
-    } while (nl.length > 2 && ns > 12);
-    nl = nl.slice(0, 2); let ny = nl.length > 1 ? 48 : 57;
-    nl.forEach((ws, li) => { if (li) ny += ns + 2; let x = 20;
-      ws.forEach((w, wi) => { const last = li === nl.length - 1 && wi === ws.length - 1; ctx.fillStyle = last ? t : ink; ctx.fillText(w, x, ny, 168 - x); x += ctx.measureText(w + ' ').width; }); });
-    ctx.fillStyle = '#4A5568'; ctx.font = 'italic 12.5px Inter, sans-serif'; ctx.fillText(`“${c.nickname}”`, 20, ny + 17, 148);
-    const img2 = await loadImg(c.photo2 || c.photo1);
-    ctx.save(); ctx.beginPath(); ctx.arc(218, 60, 42, 0, Math.PI * 2); ctx.fillStyle = c.artBg2 || '#E4EEF6'; ctx.fill(); ctx.clip(); if (img2) cover(ctx, img2, 176, 18, 84, 84); ctx.restore();
-    ctx.beginPath(); ctx.arc(218, 60, 42, 0, Math.PI * 2); ctx.strokeStyle = t; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#6B6455'; ctx.font = '800 10px Inter, sans-serif'; ctx.fillText('BREED', 20, 113); ctx.fillText('SEASONS', 140, 113);
-    ctx.fillStyle = ink; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText(c.breed, 20, 128, 112); ctx.fillText(c.years, 140, 128, 120);
-    ctx.font = '13px Inter, sans-serif'; const lines = wrap(ctx, c.superpower, 220), bh = 27 + lines.length * 16.5;
-    rr(ctx, 20, 137, 240, bh, 6); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.fillStyle = t; ctx.font = '800 10px Inter, sans-serif'; ctx.fillText('SUPERPOWER', 30, 152);
-    ctx.fillStyle = ink; ctx.font = '13px Inter, sans-serif'; lines.forEach((l, i) => ctx.fillText(l, 30, 169 + i * 16.5));
-    let y = 137 + bh + 7;
-    ctx.save(); rr(ctx, 20, y, 240, 48, 6); ctx.clip(); ctx.fillStyle = t; ctx.fillRect(20, y, 240, 19); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(20, y + 19, 240, 29); ctx.restore();
-    ctx.textAlign = 'center'; [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => {
-      const x = 20 + 40 + i * 80; ctx.fillStyle = '#FFFFFF'; ctx.font = '800 10px Inter, sans-serif'; ctx.fillText(h, x, y + 13);
-      ctx.fillStyle = ink; ctx.font = '800 17px Inter, sans-serif'; ctx.fillText(v, x, y + 41); });
-    y += 72; ctx.textAlign = 'left';
-    const fav = (l, v) => { ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = ink; ctx.fillText(l, 20, y); const lw = ctx.measureText(l + ' ').width; ctx.font = '13px Inter, sans-serif'; ctx.fillText(v, 20 + lw, y, 240 - lw); };
-    fav('Favorite toy:', c.toy);
-    y += 17; fav('Favorite snack:', c.snack);
-    // Tagline: up to 3 lines, sized by tagFit so it always clears the footer line.
-    y += 19; ctx.fillStyle = t; { const f = tagFit(c); ctx.font = `italic 700 ${f.fs}px Inter, sans-serif`; f.lines.forEach((l, i) => ctx.fillText(l, 20, y + i * f.lh, 240)); }
-    ctx.strokeStyle = '#DDD5C3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, 356); ctx.lineTo(260, 356); ctx.stroke();
-    ctx.fillStyle = '#6B6455'; ctx.font = '800 10px Inter, sans-serif'; ctx.fillText(c.memorial ? 'IN LOVING MEMORY' : 'STILL GOING STRONG', 20, 371);
-    ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 260, 371);
-  }
+  T.bg(ctx, c, -b, -b, 280 + 2 * b, 392 + 2 * b); await T[side](ctx, c);
   return cv;
 }
 $('dlFiles').addEventListener('click', async () => {
