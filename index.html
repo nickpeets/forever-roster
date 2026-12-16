@@ -376,23 +376,25 @@ const TPL = {
       circ(ctx, 66, 106, 38); ctx.lineWidth = 3; ctx.strokeStyle = e; ctx.stroke(); circ(ctx, 66, 106, 42); ctx.lineWidth = 1; ctx.strokeStyle = GOLD; ctx.stroke();
       ctx.fillStyle = dark; fitFont(ctx, `“${c.nickname}”`, 146, s => `${s}px ${FL}`, 16, 10); ctx.fillText(`“${c.nickname}”`, 118, 84, 148);
       labelVal(ctx, 'BREED', c.breed, 118, 102, 146, '#6B6455'); labelVal(ctx, 'SEASONS', c.years, 118, 130, 146, '#6B6455');
-      // superpower plaque (notched corners)
-      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 218).slice(0, 3), y0 = 154, ph = 24 + sp.length * 14.5;
+      // middle blocks spread evenly between the header and the footer line
+      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 218).slice(0, 3), ph = 24 + sp.length * 14.5, MED = 62, FAV = 26, TOP = 146, BOT = 356;
+      const t = fitLines(ctx, c.tagline, 236, 0, Math.max(0, BOT - TOP - ph - MED - FAV - 20 - 10), s => `italic 700 ${s}px ${FI}`, [12, 11, 10, 9], 2);
+      const TH = t.lines.length ? t.s * .8 + (t.lines.length - 1) * t.lh : 0, [y0, ym, yf, yt] = stack(TOP, BOT, [ph, MED, FAV, TH], 4);
       const n = 7; ctx.beginPath(); ctx.moveTo(18 + n, y0); ctx.lineTo(262 - n, y0); ctx.lineTo(262, y0 + n); ctx.lineTo(262, y0 + ph - n); ctx.lineTo(262 - n, y0 + ph); ctx.lineTo(18 + n, y0 + ph); ctx.lineTo(18, y0 + ph - n); ctx.lineTo(18, y0 + n); ctx.closePath();
       ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = e; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = dark; ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText('SUPERPOWER', 30, y0 + 14); ctx.letterSpacing = '0px';
+      ctx.textAlign = 'left'; ctx.fillStyle = dark; ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText('SUPERPOWER', 30, y0 + 14); ctx.letterSpacing = '0px';
       ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 30, y0 + 29 + i * 14.5));
       // stat medals
-      const cy = y0 + ph + 28; ctx.textAlign = 'center';
+      const cy = ym + 25; ctx.textAlign = 'center';
       [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => {
         const x = 60 + i * 80; star(ctx, x, cy, 25, 21, 14); ctx.fillStyle = c.memorial ? GOLD : c.team; ctx.fill(); circ(ctx, x, cy, 18); ctx.fillStyle = '#FFFFFF'; ctx.fill();
         ctx.fillStyle = INK; fitFont(ctx, v || '', 32, s => `800 ${s}px ${FI}`, 13, 8); ctx.fillText(v || '', x, cy + 4.5);
         ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 37); });
       // favorites with paw bullets
-      let y = cy + 51; ctx.textAlign = 'left';
-      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { paw(ctx, 24, y - 4, 6, e); ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 34, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 34 + lw, y, 226 - lw); y += 16; });
+      let y = yf + 10; ctx.textAlign = 'left';
+      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { paw(ctx, 25, y - 4, 6, e); ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 36, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 36 + lw, y, 224 - lw); y += 16; });
       // tagline
-      y += 3; ctx.fillStyle = dark; const t = fitLines(ctx, c.tagline, 236, y, 351, s => `italic 700 ${s}px ${FI}`, [12, 11, 10, 9], 2); ctx.font = `italic 700 ${t.s}px ${FI}`; t.lines.forEach((l, i) => ctx.fillText(l, 22, y + i * t.lh, 236));
+      ctx.fillStyle = dark; ctx.font = `italic 700 ${t.s}px ${FI}`; t.lines.forEach((l, i) => ctx.fillText(l, 22, yt + t.s * .8 + i * t.lh, 236));
       ctx.strokeStyle = '#DDD5C3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, 358); ctx.lineTo(260, 358); ctx.stroke();
       ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(foot(c), 22, 372); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 258, 372); ctx.letterSpacing = '0px';
     }
@@ -440,16 +442,14 @@ const TPL = {
       // big stats
       ctx.textAlign = 'center';
       [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 58 + i * 82; ctx.fillStyle = INK; fitFont(ctx, v || '', 76, s => `${s}px ${FB}`, 32, 16); ctx.fillText(v || '', x, 192); ctx.fillStyle = c.team; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(h, x, 204); ctx.letterSpacing = '0px'; });
-      // superpower bar
-      ctx.font = `11.5px ${FI}`; const sp = wrap(ctx, c.superpower, 230).slice(0, 3), sy = 208, sh = 24 + sp.length * 13;
+      // superpower bar and facts grid, spread evenly between the stats and the tagline band
+      ctx.font = `11.5px ${FI}`; const sp = wrap(ctx, c.superpower, 230).slice(0, 3), sh = 24 + sp.length * 13, GH = 48;
+      const bt = Math.min(340, Math.max(326, 206 + sh + GH + 18)), [sy, g0] = stack(206, bt, [sh, GH]);
       ctx.fillStyle = c.team; ctx.fillRect(0, sy, 280, sh);
       ctx.textAlign = 'left'; ctx.fillStyle = '#FFD23F'; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 22, sy + 16); ctx.letterSpacing = '0px';
       ctx.fillStyle = '#FFFFFF'; ctx.font = `11.5px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 22, sy + 30 + i * 13));
-      // 2x2 facts
-      const gy = sy + sh + 14;
+      const gy = g0 + 8;
       [['BREED', c.breed], ['SEASONS', c.years], ['FAVORITE TOY', c.toy], ['FAVORITE SNACK', c.snack]].forEach(([l, v], i) => labelVal(ctx, l, v, 22 + (i % 2) * 122, gy + Math.floor(i / 2) * 27, 112, c.team));
-      // tagline band
-      const bt = Math.min(334, Math.max(326, gy + 46));
       ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(0, bt + 10); ctx.lineTo(280, bt); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
       ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; const t = fitLines(ctx, c.tagline, 236, bt + 22, 366, s => `${s}px ${FL}`, [15, 13, 12, 11, 10], 2);
       ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 140, bt + 22 + i * t.lh, 240));
@@ -493,20 +493,24 @@ const TPL = {
       circ(ctx, 214, 122, 32); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = 'left'; ctx.fillStyle = txt; fitFont(ctx, `“${c.nickname}”`, 140, s => `${s}px ${FL}`, 15, 10); ctx.fillText(`“${c.nickname}”`, 34, 106, 142);
       labelVal(ctx, 'BREED', c.breed, 34, 124, 138, txt); labelVal(ctx, 'SEASONS', c.years, 34, 152, 138, txt);
-      // superpower
-      ctx.fillStyle = txt; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 34, 186); ctx.letterSpacing = '0px';
-      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 212).slice(0, 3); sp.forEach((l, i) => ctx.fillText(l, 34, 201 + i * 14.5));
-      // round stat badges
-      const cy = 201 + (sp.length - 1) * 14.5 + 30; ctx.textAlign = 'center';
+      // superpower, stat badges, favorites and tagline spread evenly down to the footer
+      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 212).slice(0, 3), SH = 28 + (sp.length - 1) * 14.5, BH = 55, FH = 27, TOP = 168, BOT = 348;
+      const t = fitLines(ctx, c.tagline, 212, 0, Math.max(0, BOT - TOP - SH - BH - FH - 10), s => `${s}px ${FL}`, [14, 13, 12, 11, 10, 9], 2);
+      const TH = t.lines.length ? t.s * .8 + (t.lines.length - 1) * t.lh : 0, [ys, yb, yf, yt] = stack(TOP, BOT, [SH, BH, FH, TH], 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = txt; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 34, ys + 10); ctx.letterSpacing = '0px';
+      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 34, ys + 25 + i * 14.5));
+      const cy = yb + 21; ctx.textAlign = 'center';
       [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 70 + i * 70; circ(ctx, x, cy, 21); ctx.fillStyle = e; ctx.fill(); circ(ctx, x, cy, 17.5); ctx.setLineDash([2, 2]); ctx.strokeStyle = '#FFF8EA'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#FFF8EA'; fitFont(ctx, v || '', 30, s => `${s}px ${FB}`, 19, 10); ctx.fillText(v || '', x, cy + 6.5); ctx.fillStyle = INK; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 32); });
-      let y = cy + 47; ctx.textAlign = 'left';
+        ctx.fillStyle = '#FFF8EA'; fitFont(ctx, v || '', 30, s => `${s}px ${FB}`, 19, 10); ctx.fillText(v || '', x, cy + 6.5); ctx.fillStyle = INK; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 33); });
+      let y = yf + 10; ctx.textAlign = 'left';
       [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 34, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 34 + lw, y, 212 - lw); y += 14; });
-      y += 4; ctx.fillStyle = txt; const t = fitLines(ctx, c.tagline, 212, y, 351, s => `${s}px ${FL}`, [14, 13, 12, 11, 10, 9], 2); ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 34, y + i * t.lh, 212));
+      ctx.fillStyle = txt; ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 34, yt + t.s * .8 + i * t.lh, 212));
       ctx.fillStyle = txt; ctx.font = `11px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(foot(c), 34, 360); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 246, 360); ctx.letterSpacing = '0px';
     }
   }
 };
+// Spreads blocks of the given heights evenly between top and bottom; returns each block's top.
+function stack(top, bottom, hs, minGap = 6) { const free = bottom - top - hs.reduce((a, b) => a + b, 0), gap = Math.max(minGap, free / (hs.length + 1)); let y = top + gap; return hs.map(h => { const t = y; y += h + gap; return t; }); }
 const tplOf = (c) => TPL[c.tpl] || TPL.ribbon;
 async function fontsReady() { await Promise.all(["21px 'Alfa Slab One'", "30px 'Bebas Neue'", "20px 'Lobster'", '700 11px Inter', '800 11px Inter', 'italic 700 11px Inter', '600 11px Inter', '11px Inter'].map(f => document.fonts.load(f))); }
 // Screen preview: the same drawing as the print file, without bleed.
