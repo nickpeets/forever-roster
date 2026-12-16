@@ -7,6 +7,12 @@
 <meta name="description" content="Turn your dog or cat into a real pack of trading cards: your photos, their stats and superpower, printed and shipped. 18-card pack $19. Memorial Hall of Fame cards too.">
 <meta name="google-site-verification" content="aXvVJGJXkr0k1zb7jJdsEu_qBa4rlTW0vyA6WccoRU0">
 <meta name="p:domain_verify" content="e9b8494b7029cbc3804c3e16c16007e2">
+<!-- Meta Pixel (dataset "Forever Roster Website") -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1539335181449915');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1539335181449915&ev=PageView&noscript=1" alt=""></noscript>
 <link rel="canonical" href="https://foreverrostercards.com/">
 <link rel="icon" type="image/png" href="/img/icon.png">
 <link rel="apple-touch-icon" href="/img/icon.png">
@@ -579,6 +585,12 @@ function flip(el, fn) {
   el.classList.add('flipping');
   setTimeout(() => { fn(); el.classList.remove('flipping'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
+// ----- Meta Pixel funnel events (safe no-ops if the pixel is blocked) -----
+const PRICE = { trade18: 19, trade36: 29 };
+const once = new Set();
+function fr(ev, params, custom, onlyOnce) {
+  try { if (onlyOnce) { if (once.has(ev)) return; once.add(ev); } if (window.fbq) fbq(custom ? 'trackCustom' : 'track', ev, params || {}); } catch {}
+}
 const LABELS = ['Home', '1 · Photos', '2 · Stats', '3 · Proof', '4 · Order'];
 function show() {
   const n = S.step;
@@ -589,6 +601,8 @@ function show() {
   $('approve').textContent = S.mode === 'pack' ? (S.editing >= 0 ? 'Save to pack' : 'Add to pack') : 'Approve and start a pack';
   if (n === 0) $('heroCard').innerHTML = card(S, S.heroSide);
   if (n === 1 || n === 2) { drawChoices(); drawLive(); }
+  if (n === 1) fr('ViewContent', { content_name: 'Card builder' }, false, true);
+  if (n === 3) fr('ProofViewed', {}, true, true);
   if (n === 3) { $('proofTitle').textContent = `Here's ${S.name}'s card`; $('proof').innerHTML = ['front', 'back'].map(s => `<figure>${card(S, s)}<figcaption>${s.toUpperCase()}</figcaption></figure>`).join(''); printProof(); }
   window.scrollTo(0, 0);
 }
@@ -610,6 +624,7 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
   const f = e.target.files && e.target.files[0]; if (!f) return;
   shrink(f).then((url) => {
     S['photo' + (i + 1)] = url;
+    fr('PhotoAdded', { side: i ? 'back' : 'front' }, true, true);
     // A new front photo replaces the sample pet's back photo too, unless the customer added their own.
     if (i === 0 && !String(S.photo2 || '').startsWith('data:')) S.photo2 = '';
     S.liveSide = i === 1 ? 'back' : 'front';
@@ -652,10 +667,12 @@ $('approve').addEventListener('click', () => {
   if (!S.name.trim() || !S.photo1) { $('dlNote').textContent = 'Add a name and a front photo before adding this pet to the pack.'; return; }
   const c = petOf(S);
   if (S.editing >= 0 && S.editing < P.pets.length) P.pets[S.editing] = c; else P.pets.push(c);
+  fr('AddToCart', { content_name: P.type, value: PRICE[P.type] || 19, currency: 'USD', num_items: P.pets.length });
   saveP(); S.step = 5; show();
 });
 $('packCheckout').addEventListener('click', () => {
   if (!P.pets.length) { $('packNote').textContent = 'Add at least one pet first.'; return; }
+  fr('InitiateCheckout', { content_name: P.type, value: PRICE[P.type] || 19, currency: 'USD', num_items: P.pets.length });
   checkout(P.type, P.pets, $('packNote'), CONFIG.gift && P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
 });
 
@@ -852,7 +869,7 @@ async function checkout(kind, pets, note, gift) {
     }
     const order = { id, product: kind, addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
     await put('order.json', JSON.stringify(order, null, 2), 'application/json');
-    try { localStorage.setItem('fr-last', id); } catch {}
+    try { localStorage.setItem('fr-last', id); localStorage.setItem('fr-last-kind', kind); } catch {}
     note.textContent = 'Opening secure checkout…';
     if (!addons.length) { location.href = `${pay}?client_reference_id=${id}`; return; }
     const ses = await fetch(CONFIG.session, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: id }) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -924,6 +941,8 @@ const paid = new URLSearchParams(location.search).get('paid');
 if (paid) {
   S.step = 6; let last = ''; try { last = localStorage.getItem('fr-last') || ''; localStorage.removeItem('fr-last'); } catch {}
   $('orderNo').textContent = last || 'in your email receipt';
+  { let k = ''; try { k = localStorage.getItem('fr-last-kind') || ''; localStorage.removeItem('fr-last-kind'); } catch {}
+    fr('Purchase', { value: PRICE[k] || 19, currency: 'USD', content_name: k || 'pack', order_id: last || undefined }, false); }
   // Link the Stripe payment to the order folder so fulfillment can match them.
   if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();
