@@ -586,7 +586,7 @@ function flip(el, fn) {
   setTimeout(() => { fn(); el.classList.remove('flipping'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
 // ----- Meta Pixel funnel events (safe no-ops if the pixel is blocked) -----
-const PRICE = { trade18: 19, trade36: 29 };
+const PRICE = { trade18: 26.99, trade36: 36.99 }; // what Stripe charges per pack, shipping included
 const once = new Set();
 function fr(ev, params, custom, onlyOnce) {
   try { if (onlyOnce) { if (once.has(ev)) return; once.add(ev); } if (window.fbq) fbq(custom ? 'trackCustom' : 'track', ev, params || {}); } catch {}
@@ -667,12 +667,12 @@ $('approve').addEventListener('click', () => {
   if (!S.name.trim() || !S.photo1) { $('dlNote').textContent = 'Add a name and a front photo before adding this pet to the pack.'; return; }
   const c = petOf(S);
   if (S.editing >= 0 && S.editing < P.pets.length) P.pets[S.editing] = c; else P.pets.push(c);
-  fr('AddToCart', { content_name: P.type, value: PRICE[P.type] || 19, currency: 'USD', num_items: P.pets.length });
+  fr('AddToCart', { content_name: P.type, value: PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
   saveP(); S.step = 5; show();
 });
 $('packCheckout').addEventListener('click', () => {
   if (!P.pets.length) { $('packNote').textContent = 'Add at least one pet first.'; return; }
-  fr('InitiateCheckout', { content_name: P.type, value: PRICE[P.type] || 19, currency: 'USD', num_items: P.pets.length });
+  fr('InitiateCheckout', { content_name: P.type, value: PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
   checkout(P.type, P.pets, $('packNote'), CONFIG.gift && P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
 });
 
@@ -942,7 +942,7 @@ if (paid) {
   S.step = 6; let last = ''; try { last = localStorage.getItem('fr-last') || ''; localStorage.removeItem('fr-last'); } catch {}
   $('orderNo').textContent = last || 'in your email receipt';
   { let k = ''; try { k = localStorage.getItem('fr-last-kind') || ''; localStorage.removeItem('fr-last-kind'); } catch {}
-    fr('Purchase', { value: PRICE[k] || 19, currency: 'USD', content_name: k || 'pack', order_id: last || undefined }, false); }
+    fr('Purchase', { value: PRICE[k] || 26.99, currency: 'USD', content_name: k || 'pack', order_id: last || undefined }, false); }
   // Link the Stripe payment to the order folder so fulfillment can match them.
   if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();
