@@ -318,7 +318,7 @@ function classicCard(c, side) {
 // ----- card templates -----
 // Each template draws one side in the 280 x 392 card space (the trimmed 2.5 x 3.5 in card).
 // bg() fills the area around the card, bleed included; front()/back() draw the card itself.
-const TPLS = [['prime', 'Prime Time'], ['black', 'Black Label'], ['rookie', 'Rookie Starburst'], ['ribbon', 'Classic Ribbon'], ['retro', "Retro '70s"]];
+const TPLS = [['prime', 'Prime Time'], ['rookie', 'Rookie Starburst'], ['ribbon', 'Classic Ribbon'], ['retro', "Retro '70s"]];
 const FA = "'Alfa Slab One', Georgia, serif", FB = "'Bebas Neue', 'Arial Narrow', sans-serif", FL = "'Lobster', cursive", FI = 'Inter, sans-serif', FN = "'Anton', Impact, sans-serif", FC = "'Cinzel', Georgia, serif";
 const INK = '#1B2A41', GOLD = '#D9A93B', CREAM = '#FBF6EA';
 const imgCache = new Map();
@@ -608,7 +608,7 @@ TPL.prime = {
     ctx.fillStyle = a; ctx.font = `10.5px ${FB}`; ctx.letterSpacing = '2px'; ctx.textAlign = 'left'; ctx.fillText('FOREVER ROSTER', 19, 374); ctx.textAlign = 'right'; ctx.fillText(foot(c), 264, 374); ctx.letterSpacing = '0px';
   }
 };
-// Black Label: matte black, gilt lines, arched portrait, engraved capitals
+// Retired from the picker Dec 30 2026 (Nick). Kept so a pet saved with it still draws. Black Label: matte black, gilt lines, arched portrait, engraved capitals
 TPL.black = {
   bg(ctx, c, x, y, w, h) { ctx.fillStyle = '#111318'; ctx.fillRect(x, y, w, h); },
   frame(ctx) {
