@@ -324,7 +324,7 @@ const INK = '#1B2A41', GOLD = '#D9A93B', CREAM = '#FBF6EA';
 const imgCache = new Map();
 const loadImgC = (src) => { if (!src) return Promise.resolve(null); if (!imgCache.has(src)) { imgCache.set(src, loadImg(src)); if (imgCache.size > 60) imgCache.delete(imgCache.keys().next().value); } return imgCache.get(src); };
 function star(ctx, x, y, ro, ri, n) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / n; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
-function fitFont(ctx, text, maxW, font, max, min) { let s = max; do { ctx.font = font(s); } while (ctx.measureText(text).width > maxW && --s > min); return s; }
+function fitFont(ctx, text, maxW, font, max, min) { let s = max; for (;;) { ctx.font = font(s); if (s <= min || ctx.measureText(text).width <= maxW) return s; s = Math.max(min, s - .5); } }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 function circ(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 async function photoIn(ctx, src, pathFn, x, y, w, h, fill) {
@@ -341,69 +341,80 @@ function labelVal(ctx, l, v, x, y, w, lc) { ctx.textAlign = 'left'; ctx.fillStyl
 const status = (c) => c.memorial ? 'HALL OF FAME' : 'ACTIVE ROSTER';
 const foot = (c) => c.memorial ? 'IN LOVING MEMORY' : 'STILL GOING STRONG';
 
+// Shared pieces for the templates. Blank answers are left off the card instead of printing an empty label or badge.
+const subline = (c) => [c.position, c.breed].map(v => (v || '').trim()).filter(Boolean).join(' · ').toUpperCase();
+const statsOf = (c) => [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].filter(([, v]) => (v || '').trim());
+const favsOf = (c) => [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].filter(([, v]) => (v || '').trim());
+const hasNum = (c) => !!(c.number || '').trim();
+// Height of capital letters and figures at the current font, for true optical centering.
+const capOf = (ctx) => ctx.measureText('H8').actualBoundingBoxAscent;
+// Text centered on x and y, whatever size it was shrunk to. Letter spacing adds a gap after the last letter, so half of it is given back.
+function midText(ctx, t, x, y, ls = 0, asc = capOf(ctx)) { ctx.textAlign = 'center'; ctx.fillText(t, x + ls / 2, y + asc / 2); }
+// Stat columns centered on the card however many were filled in.
+const colX = (i, n, step, mid = 140) => mid + (i - (n - 1) / 2) * step;
+// Places blocks [height, draw(y)] evenly between top and bottom, skipping empty ones.
+function flow(top, bottom, blocks, minGap = 4, maxGap = 26) {
+  const b = blocks.filter(x => x[0] > 0), sum = b.reduce((a, x) => a + x[0], 0);
+  const gap = Math.min(maxGap, Math.max(minGap, (bottom - top - sum) / (b.length + 1)));
+  let y = top + (bottom - top - sum - gap * (b.length - 1)) / 2; for (const [h, draw] of b) { draw(y); y += h + gap; }
+}
+
 const TPL = {
   ribbon: {
     edge: (c) => c.memorial ? GOLD : c.team,
     bg(ctx, c, x, y, w, h) { ctx.fillStyle = this.edge(c); ctx.fillRect(x, y, w, h); },
     async front(ctx, c) {
-      const e = this.edge(c);
       await photoIn(ctx, c.photo1, () => rr(ctx, 10, 10, 260, 350, 6), 10, 10, 260, 350, c.artBg);
       // status tab
-      ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; const tw = ctx.measureText(status(c)).width + 18;
+      ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; const tw = ctx.measureText(status(c)).width + 17;
       rr(ctx, 18, 18, tw, 20, 10); ctx.fillStyle = c.memorial ? INK : '#FFFFFF'; ctx.fill();
-      ctx.fillStyle = c.memorial ? GOLD : INK; ctx.textAlign = 'left'; ctx.fillText(status(c), 27, 31.5); ctx.letterSpacing = '0px';
-      // number seal
-      star(ctx, 234, 52, 33, 27, 16); ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.fillStyle = c.memorial ? GOLD : INK; fitFont(ctx, '#' + c.number, 42, s => `${s}px ${FA}`, 21, 12); ctx.fillText('#' + c.number, 234, 60);
-      // ribbon nameplate: name plus position and breed, nothing below it, so the photo gets the room
-      const tail = c.memorial ? '#A97E22' : '#CDBF9E';
-      ctx.fillStyle = tail;
+      ctx.fillStyle = c.memorial ? GOLD : INK; midText(ctx, status(c), 18 + tw / 2, 28, 1); ctx.letterSpacing = '0px';
+      // number seal, the same distance from the corner as the status tab
+      if (hasNum(c)) {
+        star(ctx, 228, 52, 33, 27, 16); ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+        ctx.fillStyle = c.memorial ? GOLD : INK; fitFont(ctx, '#' + c.number, 42, s => `${s}px ${FA}`, 21, 11); midText(ctx, '#' + c.number, 228, 52);
+      }
+      // ribbon nameplate: name plus position and breed, centered together inside the thin frame
+      ctx.fillStyle = c.memorial ? '#A97E22' : '#CDBF9E';
       ctx.beginPath(); ctx.moveTo(0, 340); ctx.lineTo(36, 340); ctx.lineTo(36, 386); ctx.lineTo(0, 386); ctx.lineTo(13, 363); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(280, 340); ctx.lineTo(244, 340); ctx.lineTo(244, 386); ctx.lineTo(280, 386); ctx.lineTo(267, 363); ctx.closePath(); ctx.fill();
       const g = ctx.createLinearGradient(0, 330, 0, 382); g.addColorStop(0, c.memorial ? '#F8E3A0' : '#FFFDF7'); g.addColorStop(1, c.memorial ? '#D9A93B' : '#E9DFC6');
       ctx.fillStyle = g; ctx.fillRect(20, 330, 240, 52); ctx.strokeStyle = 'rgba(27,42,65,.25)'; ctx.lineWidth = 1; ctx.strokeRect(24, 334, 232, 44);
-      ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, c.name, 214, s => `${s}px ${FA}`, 24, 12); ctx.fillText(c.name, 140, 359, 220);
-      ctx.fillStyle = '#4A5568'; ctx.font = `700 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 140, 372, 220); ctx.letterSpacing = '0px';
-      void e;
+      nameBlock(ctx, c, 140, 334, 44, { font: s => `${s}px ${FA}`, max: 24, min: 12, w: 214, ink: INK, sub: s => `700 ${s}px ${FI}`, subMax: 8.5, subW: 218, subInk: c.memorial ? INK : '#4A5568', ls: 1, gap: 7 });
     },
     async back(ctx, c) {
       const e = this.edge(c), dark = c.memorial ? INK : shade(c.team, -.3);
       rr(ctx, 10, 10, 260, 372, 7); ctx.fillStyle = CREAM; ctx.fill();
       // header ribbon
       ctx.fillStyle = shade(c.memorial ? INK : c.team, -.35);
-      ctx.beginPath(); ctx.moveTo(14, 28); ctx.lineTo(34, 28); ctx.lineTo(34, 62); ctx.lineTo(14, 62); ctx.lineTo(23, 45); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(266, 28); ctx.lineTo(246, 28); ctx.lineTo(246, 62); ctx.lineTo(266, 62); ctx.lineTo(257, 45); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = c.memorial ? INK : c.team; ctx.fillRect(24, 20, 232, 36);
-      const num = ' #' + c.number; ctx.font = `17px ${FA}`; const nw = ctx.measureText(num).width;
-      fitFont(ctx, c.name, 212 - nw, s => `${s}px ${FA}`, 19, 11); const w1 = ctx.measureText(c.name).width;
-      ctx.textAlign = 'left'; const x0 = 140 - (w1 + nw) / 2; ctx.fillStyle = '#FFFFFF'; ctx.fillText(c.name, x0, 45);
-      ctx.font = `17px ${FA}`; ctx.fillStyle = '#F2C14E'; ctx.fillText(num, x0 + w1, 45);
-      // round photo
-      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 66, 106, 38), 28, 68, 76, 76, c.artBg2);
-      circ(ctx, 66, 106, 38); ctx.lineWidth = 3; ctx.strokeStyle = e; ctx.stroke(); circ(ctx, 66, 106, 42); ctx.lineWidth = 1; ctx.strokeStyle = GOLD; ctx.stroke();
-      ctx.fillStyle = dark; fitFont(ctx, `“${c.nickname}”`, 146, s => `${s}px ${FL}`, 16, 10); ctx.fillText(`“${c.nickname}”`, 118, 84, 148);
-      labelVal(ctx, 'BREED', c.breed, 118, 102, 146, '#6B6455'); labelVal(ctx, 'SEASONS', c.years, 118, 130, 146, '#6B6455');
-      // middle blocks spread evenly between the header and the footer line
-      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 218).slice(0, 3), ph = 24 + sp.length * 14.5, MED = 62, FAV = 26, TOP = 146, BOT = 356;
-      const t = fitLines(ctx, c.tagline, 236, 0, Math.max(0, BOT - TOP - ph - MED - FAV - 20 - 10), s => `italic 700 ${s}px ${FI}`, [12, 11, 10, 9], 2);
-      const TH = t.lines.length ? t.s * .8 + (t.lines.length - 1) * t.lh : 0, [y0, ym, yf, yt] = stack(TOP, BOT, [ph, MED, FAV, TH], 4);
-      const n = 7; ctx.beginPath(); ctx.moveTo(18 + n, y0); ctx.lineTo(262 - n, y0); ctx.lineTo(262, y0 + n); ctx.lineTo(262, y0 + ph - n); ctx.lineTo(262 - n, y0 + ph); ctx.lineTo(18 + n, y0 + ph); ctx.lineTo(18, y0 + ph - n); ctx.lineTo(18, y0 + n); ctx.closePath();
-      ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = e; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = dark; ctx.font = `800 9px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText('SUPERPOWER', 30, y0 + 14); ctx.letterSpacing = '0px';
-      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 30, y0 + 29 + i * 14.5));
-      // stat medals
-      const cy = ym + 25; ctx.textAlign = 'center';
-      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => {
-        const x = 60 + i * 80; star(ctx, x, cy, 25, 21, 14); ctx.fillStyle = c.memorial ? GOLD : c.team; ctx.fill(); circ(ctx, x, cy, 18); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-        ctx.fillStyle = INK; fitFont(ctx, v || '', 32, s => `800 ${s}px ${FI}`, 13, 8); ctx.fillText(v || '', x, cy + 4.5);
-        ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 37); });
-      // favorites with paw bullets
-      let y = yf + 10; ctx.textAlign = 'left';
-      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { paw(ctx, 25, y - 4, 6, e); ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 36, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 36 + lw, y, 224 - lw); y += 16; });
-      // tagline
-      ctx.fillStyle = dark; ctx.font = `italic 700 ${t.s}px ${FI}`; t.lines.forEach((l, i) => ctx.fillText(l, 22, yt + t.s * .8 + i * t.lh, 236));
-      ctx.strokeStyle = '#DDD5C3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, 358); ctx.lineTo(260, 358); ctx.stroke();
-      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(foot(c), 22, 372); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 258, 372); ctx.letterSpacing = '0px';
+      ctx.beginPath(); ctx.moveTo(14, 26); ctx.lineTo(34, 26); ctx.lineTo(34, 60); ctx.lineTo(14, 60); ctx.lineTo(23, 43); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(266, 26); ctx.lineTo(246, 26); ctx.lineTo(246, 60); ctx.lineTo(266, 60); ctx.lineTo(257, 43); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c.memorial ? INK : c.team; ctx.fillRect(24, 18, 232, 36);
+      nameNum(ctx, c, 140, 36, 212, s => `${s}px ${FA}`, 19, 11, '#FFFFFF', '#F2C14E', 7);
+      // round photo, with the nickname and facts centered beside it
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 64, 109, 36), 28, 73, 72, 72, c.artBg2);
+      circ(ctx, 64, 109, 36); ctx.lineWidth = 3; ctx.strokeStyle = e; ctx.stroke(); circ(ctx, 64, 109, 40); ctx.lineWidth = 1; ctx.strokeStyle = GOLD; ctx.stroke();
+      sideFacts(ctx, c, 116, 109, 146, dark, '#6B6455', 16);
+      const t0 = 153, bot = 356;
+      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 216).slice(0, 3), SH = sp.length ? 24 + sp.length * 14.5 : 0, st = statsOf(c), MH = st.length ? 60 : 0, fv = favsOf(c), FH = fv.length ? fv.length * 16 - 5 : 0;
+      const t = fitLines(ctx, c.tagline, 236, 0, Math.max(0, bot - t0 - SH - MH - FH - 30), s => `italic 700 ${s}px ${FI}`, [12, 11, 10, 9], 2), TH = t.lines.length ? t.s * .75 + (t.lines.length - 1) * t.lh : 0;
+      flow(t0, bot, [
+        [SH, (y) => {
+          const n = 7; ctx.beginPath(); ctx.moveTo(20 + n, y); ctx.lineTo(260 - n, y); ctx.lineTo(260, y + n); ctx.lineTo(260, y + SH - n); ctx.lineTo(260 - n, y + SH); ctx.lineTo(20 + n, y + SH); ctx.lineTo(20, y + SH - n); ctx.lineTo(20, y + n); ctx.closePath();
+          ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = e; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.textAlign = 'left'; ctx.fillStyle = dark; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText('SUPERPOWER', 31, y + 14.5); ctx.letterSpacing = '0px';
+          ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 31, y + 29 + i * 14.5));
+        }],
+        [MH, (y) => st.forEach(([h, v], i) => {
+          const x = colX(i, st.length, 78), cy = y + 25; star(ctx, x, cy, 25, 21.5, 14); ctx.fillStyle = c.memorial ? GOLD : c.team; ctx.fill(); circ(ctx, x, cy, 18.5); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.fillStyle = INK; fitFont(ctx, v, 29, s => `800 ${s}px ${FI}`, 13, 6); midText(ctx, v, x, cy);
+          ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.textAlign = 'center'; ctx.fillText(h, x, y + 60);
+        })],
+        [FH, (y) => fv.forEach(([l, v], i) => { const yy = y + 10 + i * 16; paw(ctx, 26, yy - 3.5, 5, e); lineFact(ctx, l, v, 36, yy, 222); })],
+        [TH, (y) => { ctx.textAlign = 'left'; ctx.fillStyle = dark; ctx.font = `italic 700 ${t.s}px ${FI}`; t.lines.forEach((l, i) => ctx.fillText(l, 21, y + t.s * .75 + i * t.lh, 238)); }]
+      ]);
+      ctx.strokeStyle = '#DDD5C3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, 357); ctx.lineTo(260, 357); ctx.stroke();
+      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.textAlign = 'left'; ctx.fillText(foot(c), 21, 372.5); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 260, 372.5); ctx.letterSpacing = '0px';
     }
   },
   rookie: {
@@ -413,54 +424,54 @@ const TPL = {
       ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     },
     async front(ctx, c) {
-      await photoIn(ctx, c.photo1, () => rr(ctx, 9, 9, 262, 374, 8), 9, 9, 262, 374, c.artBg);
+      await photoIn(ctx, c.photo1, () => rr(ctx, 9, 9, 262, 374, 8), 9, 9, 262, 320, c.artBg);
       ctx.save(); rr(ctx, 9, 9, 262, 374, 8); ctx.clip();
-      // slanted name stripe
-      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 322); ctx.lineTo(280, 298); ctx.lineTo(280, 352); ctx.lineTo(0, 376); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.beginPath(); ctx.moveTo(0, 376); ctx.lineTo(280, 352); ctx.lineTo(280, 358); ctx.lineTo(0, 382); ctx.closePath(); ctx.fill();
-      ctx.save(); ctx.translate(140, 340); ctx.rotate(-Math.atan(24 / 280));
-      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.letterSpacing = '1px'; fitFont(ctx, c.name.toUpperCase(), 236, s => `${s}px ${FB}`, 36, 16); ctx.fillText(c.name.toUpperCase(), 0, 0, 240);
-      ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1.5px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 0, 15, 230); ctx.letterSpacing = '0px'; ctx.restore();
+      // slanted name stripe down to the bottom edge, with a gold line on top
+      const T = (x) => 319 - x * 24 / 280, y0 = c.memorial ? GOLD : '#FFD23F';
+      ctx.fillStyle = y0; ctx.beginPath(); ctx.moveTo(0, T(0) - 6); ctx.lineTo(280, T(280) - 6); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, T(0)); ctx.lineTo(280, T(280)); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shade(c.team, -.4); ctx.beginPath(); ctx.moveTo(0, T(0) + 59); ctx.lineTo(280, T(280) + 59); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(140, T(140)); ctx.rotate(-Math.atan(24 / 280));
+      nameBlock(ctx, { ...c, name: c.name.toUpperCase() }, 0, 0, 58, { font: s => `${s}px ${FB}`, max: 38, min: 18, w: 232, ink: '#FFFFFF', sub: s => `700 ${s}px ${FI}`, subMax: 9.5, subW: 232, subInk: '#FFFFFF', ls: 1.2, gap: 8 }); ctx.restore();
+      // flag, wide enough for its words
+      const pt = c.memorial ? 'HALL OF FAME' : 'ROOKIE', left = c.memorial ? 178 : 208;
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(290, 23); ctx.lineTo(290, 57); ctx.lineTo(left, 52); ctx.lineTo(left + 8, 40); ctx.lineTo(left, 28); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = `14.5px ${FB}`; ctx.letterSpacing = '1px'; midText(ctx, pt, (left + 7 + 270) / 2, 40, 1); ctx.letterSpacing = '0px';
       ctx.restore();
-      // starburst number
-      star(ctx, 54, 56, 38, 30, 18); ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, '#' + c.number, 50, s => `${s}px ${FA}`, 24, 13); ctx.fillText('#' + c.number, 54, 65);
-      // pennant
-      const pt = c.memorial ? 'HALL OF FAME' : 'ROOKIE';
-      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(271, 23); ctx.lineTo(271, 57); if (c.memorial) { ctx.lineTo(186, 50); ctx.lineTo(186, 30); } else ctx.lineTo(176, 40); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = c.memorial ? 'center' : 'right'; ctx.letterSpacing = '1px'; fitFont(ctx, pt, 70, s => `${s}px ${FB}`, 15, 9); ctx.fillText(pt, c.memorial ? 229 : 264, 45.3); ctx.letterSpacing = '0px';
+      if (hasNum(c)) {
+        star(ctx, 55, 55, 37, 30, 18); ctx.fillStyle = y0; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.fillStyle = INK; fitFont(ctx, '#' + c.number, 48, s => `${s}px ${FA}`, 24, 12); midText(ctx, '#' + c.number, 55, 55);
+      }
     },
     async back(ctx, c) {
+      const yel = c.memorial ? '#F2C14E' : '#FFD23F';
       rr(ctx, 9, 9, 262, 374, 8); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.save(); rr(ctx, 9, 9, 262, 374, 8); ctx.clip();
       // slanted header
-      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(280, 0); ctx.lineTo(280, 46); ctx.lineTo(0, 66); ctx.closePath(); ctx.fill();
-      ctx.save(); ctx.translate(22, 49); ctx.rotate(-Math.atan(20 / 280)); ctx.textAlign = 'left'; ctx.letterSpacing = '1px';
-      const num = '  #' + c.number; ctx.font = `30px ${FB}`; const nw = ctx.measureText(num).width;
-      fitFont(ctx, c.name.toUpperCase(), 236 - nw, s => `${s}px ${FB}`, 32, 16); const w1 = ctx.measureText(c.name.toUpperCase()).width;
-      ctx.fillStyle = '#FFFFFF'; ctx.fillText(c.name.toUpperCase(), 0, 0); ctx.font = `30px ${FB}`; ctx.fillStyle = '#FFD23F'; ctx.fillText(num, w1, 0); ctx.letterSpacing = '0px'; ctx.restore();
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(280, 0); ctx.lineTo(280, 44); ctx.lineTo(0, 62); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(22, 0); ctx.rotate(-Math.atan(18 / 280)); nameNum(ctx, { ...c, name: c.name.toUpperCase() }, 0, 36.5, 212, s => `${s}px ${FB}`, 32, 16, '#FFFFFF', yel, 9, 'left', 1); ctx.restore();
       // starburst photo
-      star(ctx, 70, 114, 46, 40, 22); ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.fill();
-      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 70, 114, 35), 35, 79, 70, 70, c.artBg2);
-      circ(ctx, 70, 114, 35); ctx.lineWidth = 3; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = c.team; fitFont(ctx, `“${c.nickname}”`, 140, s => `${s}px ${FL}`, 16, 10); ctx.fillText(`“${c.nickname}”`, 126, 96, 142);
-      ctx.fillStyle = INK; fitFont(ctx, c.position, 140, s => `700 ${s}px ${FI}`, 12, 9); ctx.fillText(c.position, 126, 114, 142);
-      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(status(c), 126, 130); ctx.letterSpacing = '0px';
-      // big stats
-      ctx.textAlign = 'center';
-      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 58 + i * 82; ctx.fillStyle = INK; fitFont(ctx, v || '', 76, s => `${s}px ${FB}`, 32, 16); ctx.fillText(v || '', x, 192); ctx.fillStyle = c.team; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(h, x, 204); ctx.letterSpacing = '0px'; });
-      // superpower bar and facts grid, spread evenly between the stats and the tagline band
-      ctx.font = `11.5px ${FI}`; const sp = wrap(ctx, c.superpower, 230).slice(0, 3), sh = 24 + sp.length * 13, GH = 48;
-      const bt = Math.min(340, Math.max(326, 206 + sh + GH + 18)), [sy, g0] = stack(206, bt, [sh, GH]);
-      ctx.fillStyle = c.team; ctx.fillRect(0, sy, 280, sh);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#FFD23F'; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 22, sy + 16); ctx.letterSpacing = '0px';
-      ctx.fillStyle = '#FFFFFF'; ctx.font = `11.5px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 22, sy + 30 + i * 13));
-      const gy = g0 + 8;
-      [['BREED', c.breed], ['SEASONS', c.years], ['FAVORITE TOY', c.toy], ['FAVORITE SNACK', c.snack]].forEach(([l, v], i) => labelVal(ctx, l, v, 22 + (i % 2) * 122, gy + Math.floor(i / 2) * 27, 112, c.team));
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(0, bt + 10); ctx.lineTo(280, bt); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; const t = fitLines(ctx, c.tagline, 236, bt + 22, 366, s => `${s}px ${FL}`, [15, 13, 12, 11, 10], 2);
-      ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 140, bt + 22 + i * t.lh, 240));
-      ctx.fillStyle = c.memorial ? GOLD : '#FFD23F'; ctx.font = `11px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(`FOREVER ROSTER · ${foot(c)}`, 140, 379); ctx.letterSpacing = '0px';
+      star(ctx, 68, 110, 44, 38, 22); ctx.fillStyle = c.memorial ? GOLD : yel; ctx.fill();
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 68, 110, 33), 35, 77, 66, 66, c.artBg2);
+      circ(ctx, 68, 110, 33); ctx.lineWidth = 3; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      // nickname, position and status centered on the photo
+      ctx.textAlign = 'left'; let fy = 110 - ((c.nickname ? 22 : 0) + 24) / 2;
+      if (c.nickname) { ctx.fillStyle = c.team; fitFont(ctx, `“${c.nickname}”`, 138, s => `${s}px ${FL}`, 17, 10); ctx.fillText(`“${c.nickname}”`, 122, fy + 12, 138); fy += 22; }
+      ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(c.position, 122, fy + 9, 138);
+      ctx.fillStyle = '#6B6455'; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(status(c), 122, fy + 24); ctx.letterSpacing = '0px';
+      // tagline band grows with the tagline, so nothing the owner wrote is cut
+      ctx.font = `11.5px ${FI}`; const tight = wrap(ctx, c.superpower, 234).length > 2, sf = tight ? 11 : 11.5, sl = tight ? 12.5 : 13, pad = tight ? 11 : 15;
+      const t = fitLines(ctx, c.tagline, 236, 0, 99, s => `${s}px ${FL}`, tight ? [13, 12.5, 12, 11.5, 11] : [16, 14, 13, 12, 11], 2), n = t.lines.length, TH = n ? t.s * .75 + (n - 1) * t.lh : 0, bt = n ? 383 - 29 - TH - pad : 356;
+      const st = statsOf(c), MH = st.length ? 36 : 0, facts = [['BREED', c.breed], ['SEASONS', c.years], ['FAVORITE TOY', c.toy], ['FAVORITE SNACK', c.snack]].filter(([, v]) => (v || '').trim()), GH = facts.length ? (Math.ceil(facts.length / 2) - 1) * 25 + 21 : 0;
+      ctx.font = `${sf}px ${FI}`; const sp = wrap(ctx, c.superpower, 234).slice(0, 3), SH = sp.length ? 25 + sp.length * sl : 0;
+      flow(154, bt - 3, [
+        [MH, (y) => st.forEach(([h, v], i) => { const x = colX(i, st.length, 82); ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, v, 74, s => `${s}px ${FB}`, 30, 14); ctx.fillText(v, x, y + 21); ctx.fillStyle = c.team; ctx.font = `800 8.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(h, x + .5, y + 36); ctx.letterSpacing = '0px'; })],
+        [SH, (y) => { ctx.fillStyle = c.team; ctx.fillRect(0, y, 280, SH); ctx.textAlign = 'left'; ctx.fillStyle = yel; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 22, y + 18); ctx.letterSpacing = '0px'; ctx.fillStyle = '#FFFFFF'; ctx.font = `${sf}px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 22, y + 31.5 + i * sl)); }],
+        [GH, (y) => facts.forEach(([l, v], i) => labelVal(ctx, l, v, 22 + (i % 2) * 122, y + 6.5 + Math.floor(i / 2) * 25, 114, c.team))]
+      ], 5, 20);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(0, bt + 5); ctx.lineTo(280, bt - 5); ctx.lineTo(280, 392); ctx.lineTo(0, 392); ctx.closePath(); ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 140, bt + pad + t.s * .75 + i * t.lh, 240));
+      ctx.fillStyle = yel; ctx.font = `10.5px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(`FOREVER ROSTER · ${foot(c)}`, 141, 374); ctx.letterSpacing = '0px';
       ctx.restore();
     }
   },
@@ -473,51 +484,66 @@ const TPL = {
     panel(ctx, c) { rr(ctx, 12, 12, 256, 368, 16); ctx.fillStyle = '#F3E2BF'; ctx.fill(); rr(ctx, 17, 17, 246, 358, 12); ctx.strokeStyle = this.edge(c); ctx.lineWidth = 1.5; ctx.stroke(); },
     wave(ctx, x0, x1, y, amp, waves, dir) { const w = (x1 - x0) / waves; for (let i = 0; i < waves; i++) { const a = x0 + i * w; ctx.bezierCurveTo(a + w * .25, y + amp * dir, a + w * .75, y - amp * dir, a + w, y); } },
     async front(ctx, c) {
-      const e = this.edge(c); this.panel(ctx, c);
-      const path = () => { ctx.beginPath(); ctx.moveTo(24, 38); ctx.arcTo(24, 24, 38, 24, 14); ctx.arcTo(256, 24, 256, 38, 14); ctx.lineTo(256, 286); ctx.lineTo(256, 286); const pts = []; void pts;
+      const e = this.edge(c), on = c.memorial ? INK : '#F3E2BF'; this.panel(ctx, c);
+      const path = () => { ctx.beginPath(); ctx.moveTo(24, 38); ctx.arcTo(24, 24, 38, 24, 14); ctx.arcTo(256, 24, 256, 38, 14); ctx.lineTo(256, 286);
         // wavy bottom, right to left
         const waves = 4, w = 232 / waves; for (let i = 0; i < waves; i++) { const a = 256 - i * w; ctx.bezierCurveTo(a - w * .25, 296, a - w * .75, 276, a - w, 286); } ctx.closePath(); };
       await photoIn(ctx, c.photo1, path, 24, 24, 232, 272, c.artBg);
       path(); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
-      // number badge
-      circ(ctx, 232, 316, 26); ctx.fillStyle = e; ctx.fill(); circ(ctx, 232, 316, 22); ctx.strokeStyle = '#F3E2BF'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#F3E2BF'; fitFont(ctx, '#' + c.number, 38, s => `${s}px ${FA}`, 18, 10); ctx.fillText('#' + c.number, 232, 323);
+      if (hasNum(c)) { circ(ctx, 229, 322, 25); ctx.fillStyle = e; ctx.fill(); circ(ctx, 229, 322, 21); ctx.strokeStyle = on; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = on; fitFont(ctx, '#' + c.number, 34, s => `${s}px ${FA}`, 17, 9); midText(ctx, '#' + c.number, 229, 322); }
       // script name
-      ctx.textAlign = 'left'; ctx.fillStyle = c.memorial ? INK : e; fitFont(ctx, c.name, 168, s => `${s}px ${FL}`, 32, 14); ctx.fillText(c.name, 28, 330, 172);
-      ctx.fillStyle = INK; ctx.font = `700 9.5px ${FI}`; ctx.letterSpacing = '1px'; ctx.fillText(`${c.position} · ${c.breed}`.toUpperCase(), 29, 349, 168);
-      ctx.fillStyle = c.memorial ? INK : e; ctx.font = `12px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText('FOREVER ROSTER', 29, 366); ctx.textAlign = 'right'; ctx.fillText(status(c), 251, 366); ctx.letterSpacing = '0px';
+      const w = hasNum(c) ? 168 : 222;
+      ctx.textAlign = 'left'; ctx.fillStyle = c.memorial ? INK : e; fitFont(ctx, c.name, w, s => `${s}px ${FL}`, 31, 14); ctx.fillText(c.name, 28, 327, w);
+      ctx.fillStyle = INK; ctx.letterSpacing = '1px'; fitFont(ctx, subline(c), w + 2, s => `700 ${s}px ${FI}`, 9.5, 6.5); ctx.fillText(subline(c), 28.5, 345, w + 4);
+      ctx.fillStyle = c.memorial ? INK : e; ctx.font = `11.5px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText('FOREVER ROSTER', 28.5, 365); ctx.textAlign = 'right'; ctx.fillText(status(c), 254, 365); ctx.letterSpacing = '0px';
     },
     async back(ctx, c) {
       const e = this.edge(c), txt = c.memorial ? INK : e; this.panel(ctx, c);
-      // two-tone header
-      rr(ctx, 24, 24, 232, 42, 10); ctx.fillStyle = e; ctx.fill();
-      const num = '#' + c.number; ctx.font = `15px ${FA}`; const nw = ctx.measureText(num).width;
-      ctx.textAlign = 'left'; ctx.fillStyle = '#FFF8EA'; fitFont(ctx, c.name, 200 - nw, s => `${s}px ${FL}`, 24, 12); ctx.fillText(c.name, 36, 53, 204 - nw);
-      ctx.textAlign = 'right'; ctx.fillStyle = c.memorial ? INK : '#F2C14E'; ctx.font = `15px ${FA}`; ctx.fillText(num, 244, 51);
+      // header
+      rr(ctx, 24, 24, 232, 40, 10); ctx.fillStyle = c.memorial ? INK : e; ctx.fill();
+      let nw = 0; if (hasNum(c)) { ctx.font = `15px ${FA}`; ctx.fillStyle = '#F2C14E'; nw = ctx.measureText('#' + c.number).width + 10; ctx.textAlign = 'right'; ctx.fillText('#' + c.number, 244, 44 + capOf(ctx) / 2); }
+      ctx.textAlign = 'left'; ctx.fillStyle = '#FFF8EA'; fitFont(ctx, c.name, 208 - nw, s => `${s}px ${FL}`, 24, 12); ctx.fillText(c.name, 36, 44 + capOf(ctx) / 2, 208 - nw);
       // wavy cream panel
-      ctx.beginPath(); ctx.moveTo(24, 80); this.wave(ctx, 24, 256, 80, 6, 4, 1); ctx.lineTo(256, 368); ctx.lineTo(24, 368); ctx.closePath(); ctx.fillStyle = '#FFF8EA'; ctx.fill();
-      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 214, 122, 32), 182, 90, 64, 64, c.artBg2);
-      circ(ctx, 214, 122, 32); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = txt; fitFont(ctx, `“${c.nickname}”`, 140, s => `${s}px ${FL}`, 15, 10); ctx.fillText(`“${c.nickname}”`, 34, 106, 142);
-      labelVal(ctx, 'BREED', c.breed, 34, 124, 138, txt); labelVal(ctx, 'SEASONS', c.years, 34, 152, 138, txt);
-      // superpower, stat badges, favorites and tagline spread evenly down to the footer
-      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 212).slice(0, 3), SH = 28 + (sp.length - 1) * 14.5, BH = 55, FH = 27, TOP = 168, BOT = 348;
-      const t = fitLines(ctx, c.tagline, 212, 0, Math.max(0, BOT - TOP - SH - BH - FH - 10), s => `${s}px ${FL}`, [14, 13, 12, 11, 10, 9], 2);
-      const TH = t.lines.length ? t.s * .8 + (t.lines.length - 1) * t.lh : 0, [ys, yb, yf, yt] = stack(TOP, BOT, [SH, BH, FH, TH], 2);
-      ctx.textAlign = 'left'; ctx.fillStyle = txt; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 34, ys + 10); ctx.letterSpacing = '0px';
-      ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 34, ys + 25 + i * 14.5));
-      const cy = yb + 21; ctx.textAlign = 'center';
-      [['NAPS', c.naps], ['ZOOMIES', c.zoomies], ['TREAT AVG', c.treats]].forEach(([h, v], i) => { const x = 70 + i * 70; circ(ctx, x, cy, 21); ctx.fillStyle = e; ctx.fill(); circ(ctx, x, cy, 17.5); ctx.setLineDash([2, 2]); ctx.strokeStyle = '#FFF8EA'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#FFF8EA'; fitFont(ctx, v || '', 30, s => `${s}px ${FB}`, 19, 10); ctx.fillText(v || '', x, cy + 6.5); ctx.fillStyle = INK; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, cy + 33); });
-      let y = yf + 10; ctx.textAlign = 'left';
-      [['Favorite toy:', c.toy], ['Favorite snack:', c.snack]].forEach(([l, v]) => { ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, 34, y); const lw = ctx.measureText(l + ' ').width; ctx.font = `12px ${FI}`; ctx.fillText(v || '', 34 + lw, y, 212 - lw); y += 14; });
-      ctx.fillStyle = txt; ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 34, yt + t.s * .8 + i * t.lh, 212));
-      ctx.fillStyle = txt; ctx.font = `11px ${FB}`; ctx.letterSpacing = '2px'; ctx.fillText(foot(c), 34, 360); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 246, 360); ctx.letterSpacing = '0px';
+      ctx.beginPath(); ctx.moveTo(24, 76); this.wave(ctx, 24, 256, 76, 6, 4, 1); ctx.lineTo(256, 368); ctx.lineTo(24, 368); ctx.closePath(); ctx.fillStyle = '#FFF8EA'; ctx.fill();
+      await photoIn(ctx, c.photo2 || c.photo1, () => circ(ctx, 212, 121, 31), 181, 90, 62, 62, c.artBg2);
+      circ(ctx, 212, 121, 31); ctx.strokeStyle = e; ctx.lineWidth = 3; ctx.stroke();
+      sideFacts(ctx, c, 35, 121, 136, txt, txt, 16);
+      ctx.font = `12px ${FI}`; const sp = wrap(ctx, c.superpower, 212).slice(0, 3), SH = sp.length ? 25 + (sp.length - 1) * 14 : 0, st = statsOf(c), BH = st.length ? 52 : 0, fv = favsOf(c), FH = fv.length ? fv.length * 15 - 5 : 0, top = 156, bot = 347;
+      const t = fitLines(ctx, c.tagline, 212, 0, Math.max(0, bot - top - SH - BH - FH - 28), s => `${s}px ${FL}`, [15, 14, 13, 12, 11, 10, 9], 2), TH = t.lines.length ? t.s * .75 + (t.lines.length - 1) * t.lh : 0;
+      flow(top, bot, [
+        [SH, (y) => { ctx.textAlign = 'left'; ctx.fillStyle = txt; ctx.font = `14px ${FB}`; ctx.letterSpacing = '1.5px'; ctx.fillText('SUPERPOWER', 35, y + 10); ctx.letterSpacing = '0px'; ctx.fillStyle = INK; ctx.font = `12px ${FI}`; sp.forEach((l, i) => ctx.fillText(l, 35, y + 24.5 + i * 14)); }],
+        [BH, (y) => st.forEach(([h, v], i) => { const x = colX(i, st.length, 72), cy = y + 20.5, on = c.memorial ? INK : '#FFF8EA'; circ(ctx, x, cy, 20.5); ctx.fillStyle = e; ctx.fill(); circ(ctx, x, cy, 17.5); ctx.setLineDash([2, 2]); ctx.strokeStyle = on; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = on; fitFont(ctx, v, 28, s => `${s}px ${FB}`, 18, 8); midText(ctx, v, x, cy); ctx.fillStyle = INK; ctx.font = `800 8.5px ${FI}`; ctx.fillText(h, x, y + 52); })],
+        [FH, (y) => fv.forEach(([l, v], i) => lineFact(ctx, l, v, 35, y + 10 + i * 15, 210))],
+        [TH, (y) => { ctx.textAlign = 'left'; ctx.fillStyle = txt; ctx.font = `${t.s}px ${FL}`; t.lines.forEach((l, i) => ctx.fillText(l, 35, y + t.s * .75 + i * t.lh, 212)); }]
+      ]);
+      ctx.fillStyle = txt; ctx.font = `10.5px ${FB}`; ctx.letterSpacing = '2px'; ctx.textAlign = 'left'; ctx.fillText(foot(c), 35, 359.5); ctx.textAlign = 'right'; ctx.fillText('FOREVER ROSTER', 247, 359.5); ctx.letterSpacing = '0px';
     }
   }
 };
-// Spreads blocks of the given heights evenly between top and bottom; returns each block's top.
-function stack(top, bottom, hs, minGap = 6) { const free = bottom - top - hs.reduce((a, b) => a + b, 0), gap = Math.max(minGap, free / (hs.length + 1)); let y = top + gap; return hs.map(h => { const t = y; y += h + gap; return t; }); }
+// Name with the position and breed line under it, centered as one block in a band of height h starting at y.
+function nameBlock(ctx, c, x, y, h, o) {
+  const sub = subline(c); ctx.letterSpacing = o.ls + 'px'; let sh = 0, ss = 0;
+  if (sub) { ss = fitFont(ctx, sub, o.subW + o.ls, o.sub, o.subMax, 6.5); sh = capOf(ctx); }
+  ctx.letterSpacing = '0px'; fitFont(ctx, c.name, o.w, o.font, o.max, o.min); const nh = capOf(ctx), top = y + (h - nh - (sub ? o.gap + sh : 0)) / 2;
+  ctx.textAlign = 'center'; ctx.fillStyle = o.ink; ctx.fillText(c.name, x, top + nh, o.w + 4);
+  if (sub) { ctx.font = o.sub(ss); ctx.letterSpacing = o.ls + 'px'; ctx.fillStyle = o.subInk; ctx.fillText(sub, x + o.ls / 2, top + nh + o.gap + sh, o.subW + 4); ctx.letterSpacing = '0px'; }
+}
+// Name and number side by side at one size, on one baseline, centered on y.
+function nameNum(ctx, c, x, y, w, font, max, min, ink, numInk, gap, align = 'center', ls = 0) {
+  const num = hasNum(c) ? '#' + c.number : ''; ctx.letterSpacing = ls + 'px'; let s = max, a, b;
+  do { ctx.font = font(s); a = ctx.measureText(c.name).width; b = num ? ctx.measureText(num).width + gap : 0; } while (a + b > w && --s > min);
+  const x0 = align === 'center' ? x - (a + b) / 2 : x, by = y + capOf(ctx) / 2; ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.fillText(c.name, x0, by); ctx.fillStyle = numInk; if (num) ctx.fillText(num, x0 + a + gap, by); ctx.letterSpacing = '0px';
+}
+// Nickname, breed and seasons, centered on the photo beside them.
+function sideFacts(ctx, c, x, mid, w, ink, lc, size) {
+  const f = [['BREED', c.breed], ['SEASONS', c.years]].filter(([, v]) => (v || '').trim()), nk = (c.nickname || '').trim();
+  let y = mid - ((nk ? 13 + (f.length ? 9 : 0) : 0) + (f.length ? f.length * 27 - 7 : 0)) / 2;
+  if (nk) { ctx.textAlign = 'left'; ctx.fillStyle = ink; fitFont(ctx, `“${nk}”`, w, s => `${s}px ${FL}`, size, 9); ctx.fillText(`“${nk}”`, x - 1, y + 12, w); y += 22; }
+  f.forEach(([l, v], i) => labelVal(ctx, l, v, x, y + 6.5 + i * 27, w, lc));
+}
+function lineFact(ctx, l, v, x, y, w) { ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = `700 12px ${FI}`; ctx.fillText(l, x, y); const lw = ctx.measureText(l + ' ').width; fitFont(ctx, v, w - lw, s => `${s}px ${FI}`, 12, 9); ctx.fillText(v, x + lw, y, w - lw); }
 const tplOf = (c) => TPL[c.tpl] || TPL.ribbon;
 async function fontsReady() { await Promise.all(["21px 'Alfa Slab One'", "30px 'Bebas Neue'", "20px 'Lobster'", '700 11px Inter', '800 11px Inter', 'italic 700 11px Inter', '600 11px Inter', '11px Inter'].map(f => document.fonts.load(f))); }
 // Screen preview: the same drawing as the print file, without bleed.
