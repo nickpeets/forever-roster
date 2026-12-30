@@ -427,15 +427,15 @@ const TPL = {
       ctx.textAlign = 'center'; ctx.fillStyle = INK; fitFont(ctx, '#' + c.number, 50, s => `${s}px ${FA}`, 24, 13); ctx.fillText('#' + c.number, 54, 65);
       // pennant
       const pt = c.memorial ? 'HALL OF FAME' : 'ROOKIE';
-      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(271, 24); ctx.lineTo(271, 56); ctx.lineTo(176, 40); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'right'; ctx.letterSpacing = '1px'; fitFont(ctx, pt, 70, s => `${s}px ${FB}`, 15, 9); ctx.fillText(pt, 264, 45); ctx.letterSpacing = '0px';
+      ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(271, 23); ctx.lineTo(271, 57); if (c.memorial) { ctx.lineTo(186, 50); ctx.lineTo(186, 30); } else ctx.lineTo(176, 40); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = c.memorial ? 'center' : 'right'; ctx.letterSpacing = '1px'; fitFont(ctx, pt, 70, s => `${s}px ${FB}`, 15, 9); ctx.fillText(pt, c.memorial ? 229 : 264, 45.3); ctx.letterSpacing = '0px';
     },
     async back(ctx, c) {
       rr(ctx, 9, 9, 262, 374, 8); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.save(); rr(ctx, 9, 9, 262, 374, 8); ctx.clip();
       // slanted header
       ctx.fillStyle = c.team; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(280, 0); ctx.lineTo(280, 46); ctx.lineTo(0, 66); ctx.closePath(); ctx.fill();
-      ctx.save(); ctx.translate(22, 46); ctx.rotate(-Math.atan(20 / 280)); ctx.textAlign = 'left'; ctx.letterSpacing = '1px';
+      ctx.save(); ctx.translate(22, 49); ctx.rotate(-Math.atan(20 / 280)); ctx.textAlign = 'left'; ctx.letterSpacing = '1px';
       const num = '  #' + c.number; ctx.font = `30px ${FB}`; const nw = ctx.measureText(num).width;
       fitFont(ctx, c.name.toUpperCase(), 236 - nw, s => `${s}px ${FB}`, 32, 16); const w1 = ctx.measureText(c.name.toUpperCase()).width;
       ctx.fillStyle = '#FFFFFF'; ctx.fillText(c.name.toUpperCase(), 0, 0); ctx.font = `30px ${FB}`; ctx.fillStyle = '#FFD23F'; ctx.fillText(num, w1, 0); ctx.letterSpacing = '0px'; ctx.restore();
