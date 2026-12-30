@@ -942,7 +942,10 @@ if (paid) {
   S.step = 6; let last = ''; try { last = localStorage.getItem('fr-last') || ''; localStorage.removeItem('fr-last'); } catch {}
   $('orderNo').textContent = last || 'in your email receipt';
   { let k = ''; try { k = localStorage.getItem('fr-last-kind') || ''; localStorage.removeItem('fr-last-kind'); } catch {}
-    fr('Purchase', { value: PRICE[k] || 26.99, currency: 'USD', content_name: k || 'pack', order_id: last || undefined }, false); }
+    // Report what the order really came to (several packs, add-ons). If that can't be read in 5 seconds, report one pack.
+    const sold = (value) => fr('Purchase', { value, currency: 'USD', content_name: k || 'pack', order_id: last || undefined }, false);
+    fetch(CONFIG.session, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: paid }), signal: AbortSignal.timeout(5000) })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(o => sold(o.cents > 0 ? o.cents / 100 : PRICE[k] || 26.99)).catch(() => sold(PRICE[k] || 26.99)); }
   // Link the Stripe payment to the order folder so fulfillment can match them.
   if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();

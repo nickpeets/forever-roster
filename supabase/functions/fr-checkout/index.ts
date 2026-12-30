@@ -27,7 +27,16 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply("method not allowed", 405);
   if (!KEY) return reply("checkout not configured", 500);
 
-  const { order } = await req.json().catch(() => ({}));
+  const { order, session } = await req.json().catch(() => ({}));
+  // After payment, the thank-you page asks what the order really came to, so ad tracking reports the true value.
+  // Only the amount goes back: nothing about the buyer.
+  if (session) {
+    if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(session)) return reply("bad session", 400);
+    const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${session}`, { headers: { Authorization: `Bearer ${KEY}` } });
+    const s = await r.json().catch(() => ({}));
+    if (!r.ok || s.payment_status !== "paid") return reply("not paid", 404);
+    return reply(JSON.stringify({ cents: s.amount_total }), 200, "application/json");
+  }
   if (!/^FR-\d{6}-[A-Z0-9]{5}$/.test(order ?? "")) return reply("bad order", 400);
   const file = await sb.storage.from("forever-roster-orders").download(`${order}/order.json`);
   if (file.error) return reply("order not found", 404);
