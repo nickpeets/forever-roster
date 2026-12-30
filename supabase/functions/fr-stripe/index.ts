@@ -67,7 +67,8 @@ Deno.serve(async (req) => {
   const addons: Addon[] = (saved.addons ?? []).filter((a: Addon) => ADDON[a.type]);
   // Add-on quantities are fixed on the Checkout page, so whatever is left of the subtotal is packs.
   const extra = addons.length ? addons.reduce((t, a) => t + ADDON[a.type].cents, 0) + ADDON_SHIP_CENTS : 0;
-  const qty = UNIT[product] ? Math.round(((s.amount_subtotal ?? 0) - extra) / UNIT[product]) : 0;
+  // The $99 Friends Set is five trade18 packs, whatever the subtotal divides to.
+  const qty = s.metadata?.offer === "set5" ? 5 : UNIT[product] ? Math.round(((s.amount_subtotal ?? 0) - extra) / UNIT[product]) : 0;
   if (qty < 1) return new Response("could not work out quantity", { status: 500 });
 
   const to = s.collected_information?.shipping_details ?? s.shipping_details ?? {};

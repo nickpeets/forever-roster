@@ -12,6 +12,8 @@ const PACK: Record<string, { name: string; cents: number }> = {
   trade18: { name: "Trade Pack · 18 cards", cents: 1900 },
   trade36: { name: "Double Pack · 36 cards", cents: 2900 },
 };
+// Friends Set: five of the same 18-card pack for $99, shipping included. Printed and shipped as five trade18 packs.
+const SET5 = { name: "Friends Set · 5 packs of 18 cards", cents: 9900 };
 const ADDON: Record<string, { name: string; cents: number }> = {
   magnet: { name: "Card magnet (4 in)", cents: 900 },
   sticker: { name: "Card sticker (3 in)", cents: 500 },
@@ -43,7 +45,8 @@ Deno.serve(async (req) => {
   const o = JSON.parse(await file.data.text());
   const pack = PACK[o.product];
   const addons = (o.addons ?? []).filter((a: { type: string }) => ADDON[a.type]);
-  if (!pack || !addons.length) return reply("nothing to check out", 400);
+  const set5 = o.offer === "set5" && o.product === "trade18";
+  if (!pack || (!addons.length && !set5)) return reply("nothing to check out", 400);
 
   // Stripe's API takes form-encoded bodies.
   const f = new URLSearchParams();
@@ -56,19 +59,21 @@ Deno.serve(async (req) => {
     if (adjustable) { f.set(`line_items[${n}][adjustable_quantity][enabled]`, "true"); f.set(`line_items[${n}][adjustable_quantity][minimum]`, "1"); f.set(`line_items[${n}][adjustable_quantity][maximum]`, "20"); }
     n++;
   };
-  line(pack.name, pack.cents, 1, true); // packs: one per friend, chosen on Stripe's page
+  if (set5) line(SET5.name, SET5.cents, 1);
+  else line(pack.name, pack.cents, 1, true); // packs: one per friend, chosen on Stripe's page
   for (const type of Object.keys(ADDON)) { const q = addons.filter((a: { type: string }) => a.type === type).length; if (q) line(ADDON[type].name, ADDON[type].cents, q); }
-  line(ADDON_SHIP.name, ADDON_SHIP.cents, 1);
+  if (addons.length) line(ADDON_SHIP.name, ADDON_SHIP.cents, 1);
   f.set("mode", "payment");
   f.set("client_reference_id", order);
   f.set("success_url", `${SITE}/?paid={CHECKOUT_SESSION_ID}`);
   f.set("cancel_url", `${SITE}/`);
   f.set("shipping_address_collection[allowed_countries][0]", "US");
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  f.set("shipping_options[0][shipping_rate_data][display_name]", "Standard shipping");
-  f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(PACK_SHIP_CENTS));
+  f.set("shipping_options[0][shipping_rate_data][display_name]", set5 ? "Standard shipping, included" : "Standard shipping");
+  f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(set5 ? 0 : PACK_SHIP_CENTS));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd");
   f.set("metadata[order]", order);
+  if (set5) f.set("metadata[offer]", "set5"); // the webhook reads this, so an order counts as a set only if it was sold as one
 
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/x-www-form-urlencoded" }, body: f });
   const s = await r.json();

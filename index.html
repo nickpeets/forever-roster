@@ -155,11 +155,11 @@ footer{padding:20px 0}}
 <div class="wrap hero">
 <div>
 <div class="eyebrow">Trading cards for the pets we love</div>
-<h1>Every good pet makes the Hall of Fame.</h1>
+<h1 id="heroH1">Every good pet makes the Hall of Fame.</h1>
 <p class="lead mb">Upload a photo, add their stats, and get a boxed pack of cards to keep and trade.</p>
 <p class="lead dk">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
-<div class="row"><button class="btn primary" type="button" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
-<div class="small">18-card trade packs, $19 a pack · Printed in the USA</div>
+<div class="row"><button class="btn primary" type="button" id="heroStart" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
+<div class="small" id="heroSmall">18-card trade packs, $19 a pack · Printed in the USA</div>
 </div>
 <div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
 </div>
@@ -260,8 +260,9 @@ footer{padding:20px 0}}
 <div id="v5" class="wrap" style="padding-block:40px 64px" hidden>
 <div class="eyebrow">Your trade pack</div>
 <h2 style="font-size:38px;margin:6px 0 10px">Add every pet in your group</h2>
-<p style="margin:0 0 16px;color:var(--muted);max-width:620px">Make a card for each friend&#39;s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.</p>
+<p id="packLead" style="margin:0 0 16px;color:var(--muted);max-width:620px">Make a card for each friend&#39;s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.</p>
 <div class="row" id="packType"></div>
+<p class="small" id="setNote" hidden><b>Friends Set:</b> five boxed packs of 18 cards, $99 total, shipping included.</p>
 <div class="small" id="packCount" style="font-weight:800;margin:14px 0 10px"></div>
 <div class="packgrid" id="packGrid"></div>
 <p class="small" id="packFill"></p>
@@ -586,13 +587,14 @@ function flip(el, fn) {
   setTimeout(() => { fn(); el.classList.remove('flipping'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
 // ----- Meta Pixel funnel events (safe no-ops if the pixel is blocked) -----
-const PRICE = { trade18: 26.99, trade36: 36.99 }; // what Stripe charges per pack, shipping included
+const PRICE = { trade18: 26.99, trade36: 36.99, set5: 99 }; // what Stripe charges per pack, shipping included
 const once = new Set();
 function fr(ev, params, custom, onlyOnce) {
   try { if (onlyOnce) { if (once.has(ev)) return; once.add(ev); } if (window.fbq) fbq(custom ? 'trackCustom' : 'track', ev, params || {}); } catch {}
 }
 const LABELS = ['Home', '1 · Photos', '2 · Stats', '3 · Proof', '4 · Order'];
 function show() {
+  if (SET5 && S.step === 4) { S.step = 5; S.mode = 'pack'; } // set visitors skip the single-pack prices
   const n = S.step;
   $('nav').innerHTML = (S.mode === 'pack' ? [...LABELS.slice(0, 4), '4 · Pack'] : LABELS).map((l, i) => `<button type="button" class="pill" data-go="${S.mode === 'pack' && i === 4 ? 5 : i}"${i === n || (n === 5 && i === 4) ? ' aria-current="step"' : ''}>${l}</button>`).join('');
   $('v0').hidden = n !== 0; $('vBuild').hidden = !(n === 1 || n === 2);
@@ -653,6 +655,18 @@ const PRINTERS = {
   tgc:  { id: 'tgc',  w: 825,  h: 1125, bleed: 37.5, trim: 750,  dpi: 300, bleedIn: '1/8' },
   spod: { id: 'spod', w: 1050, h: 1450, bleed: 25,   trim: 1000, dpi: 400, bleedIn: '1/16' }
 };
+// Friends Set: 5 trade packs for $99, shipping included. Offered to visitors who arrive on /?set=5 and remembered for that
+// tab, so they keep the price while they build. The price itself is set on the server (fr-checkout), never here.
+const Q = new URLSearchParams(location.search);
+let SET5 = Q.get('set') === '5';
+try { if (SET5) sessionStorage.setItem('fr-set5', '1'); else SET5 = sessionStorage.getItem('fr-set5') === '1'; } catch {}
+if (SET5) {
+  $('heroH1').textContent = 'Turn your friends’ pets into trading cards.';
+  document.querySelectorAll('.hero .lead').forEach(p => { p.textContent = 'Make a card for every pet in the group. Five friends each get a boxed pack with everyone’s pets, ready to trade.'; });
+  $('heroStart').textContent = 'Start your set';
+  document.querySelector('#v5 [data-go="4"]').dataset.go = '0';
+  $('heroSmall').textContent = 'Friends Set: 5 packs of 18 cards, $99 with shipping included · Printed in the USA';
+}
 const PR = PRINTERS[new URLSearchParams(location.search).get('printer')] || PRINTERS[CONFIG.printer] || PRINTERS.tgc;
 document.addEventListener('click', (e) => {
   const pk = e.target.closest('[data-pack]'); if (pk) { startPack(pk.dataset.pack); return; }
@@ -667,12 +681,12 @@ $('approve').addEventListener('click', () => {
   if (!S.name.trim() || !S.photo1) { $('dlNote').textContent = 'Add a name and a front photo before adding this pet to the pack.'; return; }
   const c = petOf(S);
   if (S.editing >= 0 && S.editing < P.pets.length) P.pets[S.editing] = c; else P.pets.push(c);
-  fr('AddToCart', { content_name: P.type, value: PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
+  fr('AddToCart', { content_name: P.type, value: SET5 ? 99 : PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
   saveP(); S.step = 5; show();
 });
 $('packCheckout').addEventListener('click', () => {
   if (!P.pets.length) { $('packNote').textContent = 'Add at least one pet first.'; return; }
-  fr('InitiateCheckout', { content_name: P.type, value: PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
+  fr('InitiateCheckout', { content_name: P.type, value: SET5 ? 99 : PRICE[P.type] || 26.99, currency: 'USD', num_items: P.pets.length });
   checkout(P.type, P.pets, $('packNote'), CONFIG.gift && P.gift && P.gift.on && P.gift.note.trim() ? { note: P.gift.note.trim().slice(0, 200) } : null);
 });
 
@@ -712,7 +726,7 @@ async function saveP() { try { const db = await idb(); db.transaction('kv', 'rea
 async function loadP() { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('pack'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
 function syncFields() { [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => { $('f-' + k).value = S[k] ?? ''; }); }
 function startPack(type) {
-  P.type = type; S.mode = 'pack';
+  P.type = SET5 ? 'trade18' : type; S.mode = 'pack';
   if (S.photo1 && S.photo1.startsWith('data:') && !P.pets.some(p => p.photo1 === S.photo1)) P.pets.push(petOf(S));
   saveP(); S.step = 5; show();
 }
@@ -723,6 +737,8 @@ function editPet(i) {
 }
 function drawPack() {
   const n = P.pets.length, size = P.type === 'trade36' ? 36 : 18;
+  $('setNote').hidden = !SET5; $('packType').hidden = SET5;
+  $('packLead').textContent = SET5 ? 'Make a card for each friend’s pet, up to 18. All five packs get one of each card, and they arrive together in one box.' : 'Make a card for each friend\'s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.';
   $('packType').innerHTML = [['trade18', 'Trade Pack · 18 cards · $19'], ['trade36', 'Double Pack · 36 cards · $29']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${P.type === v}" data-ptype="${v}">${l}</button>`).join('');
   $('packCount').textContent = `${n} of ${MAXP} pets`;
   $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div><div class="row addons"><button type="button" class="chip" aria-pressed="${!!c.magnet}" data-addon="${i}:magnet">${c.magnet ? '✓ ' : '+ '}Magnet $${ADDON.magnet.price}</button><button type="button" class="chip" aria-pressed="${!!c.sticker}" data-addon="${i}:sticker">${c.sticker ? '✓ ' : '+ '}Sticker $${ADDON.sticker.price}</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">+ Add a pet</button></div>` : '');
@@ -867,11 +883,11 @@ async function checkout(kind, pets, note, gift) {
       note.textContent = `Saving add-ons ${j + 1} of ${addons.length}…`;
       await put(addons[j].file, await addonPng(pets[addons[j].pet], addons[j].type), 'image/png');
     }
-    const order = { id, product: kind, addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
+    const order = { id, product: kind, ...(SET5 ? { offer: 'set5' } : {}), addons, gift, printer: PR.id, file: { w: PR.w, h: PR.h, dpi: PR.dpi }, created: new Date().toISOString(), deck: kind === 'trade36' ? 36 : kind === 'trade18' ? 18 : 1, pets: pets.map(c => { const o = petOf(c); delete o.photo1; delete o.photo2; return o; }) };
     await put('order.json', JSON.stringify(order, null, 2), 'application/json');
-    try { localStorage.setItem('fr-last', id); localStorage.setItem('fr-last-kind', kind); } catch {}
+    try { localStorage.setItem('fr-last', id); localStorage.setItem('fr-last-kind', SET5 ? 'set5' : kind); } catch {}
     note.textContent = 'Opening secure checkout…';
-    if (!addons.length) { location.href = `${pay}?client_reference_id=${id}`; return; }
+    if (!addons.length && !SET5) { location.href = `${pay}?client_reference_id=${id}`; return; }
     const ses = await fetch(CONFIG.session, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: id }) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     location.href = ses.url;
   } catch (err) { note.textContent = 'Something went wrong saving your cards. Please try again.'; }
@@ -949,7 +965,7 @@ if (paid) {
   // Link the Stripe payment to the order folder so fulfillment can match them.
   if (last && CONFIG.upload) fetch(`${CONFIG.upload}?order=${last}&file=paid.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stripe_session: paid.replace(/[^A-Za-z0-9_]/g, ''), paid_at: new Date().toISOString() }) }).catch(() => {}); P.pets = []; saveP(); history.replaceState(null, '', location.pathname); }
 show();
-loadP().then((d) => { if (d && !paid) { P.type = d.type || 'trade18'; P.pets = d.pets || []; P.gift = d.gift || { on: false, note: '' }; if (S.step === 5) drawPack(); } });
+loadP().then((d) => { if (d && !paid) { P.type = SET5 ? 'trade18' : d.type || 'trade18'; P.pets = d.pets || []; P.gift = d.gift || { on: false, note: '' }; if (S.step === 5) drawPack(); } });
 }
 </script>
 </body>
