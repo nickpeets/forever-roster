@@ -30,7 +30,7 @@ const FILL = {
   superpower: ['Can hear a cheese wrapper from three rooms away', 'Finds the treat drawer with eyes closed', 'Turns any lap into a bed in under a minute', 'Knows when you are leaving before you do', 'Wins every staring contest', 'Can fit into any box, no matter the size', 'Hears the fridge open from upstairs', 'Clears a room with one yawn'],
   toy: ['Squeaky hedgehog', 'Tennis ball', 'Rope tug', 'Crinkle mouse', 'Stuffed duck', 'Bottle cap', 'Old sock', 'Feather wand'],
   snack: ['String cheese', 'Peanut butter', 'Carrot sticks', 'Chicken jerky', 'Salmon bites', 'Apple slices', 'Whatever you are eating', 'Blueberries'],
-  tagline: ['Eat. Nap. Repeat.', 'Undefeated at naps.', 'Small dog. Big plans.', 'Professional good boy.', 'Here for the snacks.', 'Born to zoom.', 'Certified lap inspector.', 'Always on the roster.'],
+  tagline: ['Eat. Nap. Repeat.', 'Undefeated at naps.', 'Big plans today.', 'Professional best friend.', 'Here for the snacks.', 'Born to zoom.', 'Certified lap inspector.', 'Always on the roster.'],
 };
 
 const REMEMBER = { tagline: ['Always on the roster.', 'Loved every single day.', 'Forever part of the team.', 'Best friend, always.'] };
@@ -102,11 +102,11 @@ async function buildPets(order, photoData, colors) {
     const two = got === n * 2;
     const photo1 = two ? photoData[i * 2] : photoData[i];
     const photo2 = two ? photoData[i * 2 + 1] : '';
-    let number; do { number = String(num(1, 99)).padStart(2, '0'); } while (used.has(number)); used.add(number);
+    let number; do { number = String(num(1, 99)).padStart(2, '0'); } while (used.has(number) || number === '69'); used.add(number);
     const name = cut(l.name || a.name || `Pet ${i + 1}`, 18);
     const memorial = !!(remember || l.memorial || a.memorial);
     return {
-      tpl: style || mix[i % mix.length], name, breed: cut(cap(l.breed || a.breed || 'Good boy'), 22), nickname: cut(l.nickname || a.nickname || `The ${name}`, 24),
+      tpl: style || mix[i % mix.length], name, breed: cut(cap(l.breed || a.breed || 'Best friend'), 22), nickname: cut(l.nickname || a.nickname || `The ${name}`, 24),
       number, years: cut(l.years || a.years || (memorial ? 'Forever' : 'Since forever'), 20), position: cut(a.position || pick(FILL.position), 20),
       toy: cut(a.toy || pick(FILL.toy), 22), snack: cut(a.snack || pick(FILL.snack), 22), tagline: cut(a.tagline || pick((memorial ? REMEMBER : FILL).tagline), 30),
       superpower: cut(l.superpower || a.superpower || pick(FILL.superpower), 70),
