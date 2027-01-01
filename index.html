@@ -145,6 +145,8 @@ footer{padding:20px 0}}
 .addprev .fridge .shape{transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.28)}.addprev .sheet .shape{width:94px;height:132px;outline:5px solid #fff;box-shadow:0 0 0 6px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.15)}.addprev .sheet .shape>div{transform:scale(.336)}
 .addpet{width:168px;height:235px;border:2px dashed #C3CEDB;border-radius:14px;background:#fff;font:inherit;font-weight:800;color:var(--blue);cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.flip{transition:transform .35s}.flipping{transform:rotateY(90deg)}}
+@media (max-width:820px){.set5home header nav{display:none}.set5home .hero{padding-block:14px 22px;gap:10px}.set5home .hero .eyebrow,.set5home #heroCard,.set5home #heroFlip{display:none}.set5home .hero h1{font-size:30px;line-height:1.12}.set5home #setPic{display:block}.set5home .hero .row{order:4;margin:0}.set5home .hero .lead{order:6}.set5home #setPrice{display:block;order:3}.set5home #heroSmall{order:5}}
+#setPic{display:none;width:100%;max-width:420px;aspect-ratio:10/7;object-fit:cover;border-radius:12px}#setPrice{display:none;font-weight:800;font-size:20px;margin:0}
 </style>
 </head>
 <body>
@@ -161,9 +163,10 @@ footer{padding:20px 0}}
 <p class="lead mb">Upload a photo, add their stats, and get a boxed pack of cards to keep and trade.</p>
 <p class="lead dk">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
 <div class="row"><button class="btn primary" type="button" id="heroStart" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
+<p id="setPrice">$99 for all five, shipping included</p>
 <div class="small" id="heroSmall">18-card trade packs, $19 a pack · Printed in the USA</div>
 </div>
-<div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
+<div><div id="setPicBox"></div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
 </div>
 <div class="strip"><div class="wrap">
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/></svg>Thick, glossy cardstock</div>
@@ -985,6 +988,7 @@ const LABELS = ['Home', '1 · Photos', '2 · Stats', '3 · Proof', '4 · Order']
 function show() {
   if (SET5 && S.step === 4) { S.step = 5; S.mode = 'pack'; } // set visitors skip the single-pack prices
   const n = S.step;
+  document.body.classList.toggle('set5home', SET5 && n === 0);
   $('nav').innerHTML = (S.mode === 'pack' ? [...LABELS.slice(0, 4), '4 · Pack'] : LABELS).map((l, i) => `<button type="button" class="pill" data-go="${S.mode === 'pack' && i === 4 ? 5 : i}"${i === n || (n === 5 && i === 4) ? ' aria-current="step"' : ''}>${l}</button>`).join('');
   $('v0').hidden = n !== 0; $('vBuild').hidden = !(n === 1 || n === 2);
   $('v1').hidden = n !== 1; $('v2').hidden = n !== 2; $('v3').hidden = n !== 3; $('v4').hidden = n !== 4; $('v5').hidden = n !== 5; $('v6').hidden = n !== 6;
@@ -1053,6 +1057,7 @@ if (SET5) {
   $('heroH1').textContent = 'Turn your friends’ pets into trading cards.';
   document.querySelectorAll('.hero .lead').forEach(p => { p.textContent = 'Make a card for every pet in the group. Five friends each get a boxed pack with everyone’s pets, ready to trade.'; });
   $('heroStart').textContent = 'Start your set';
+  $('setPicBox').innerHTML = '<img id="setPic" src="/img/friends-set.jpg" alt="Five packs of custom pet trading cards, each with a different pet on top">';
   document.querySelector('#v5 [data-go="4"]').dataset.go = '0';
   $('heroSmall').textContent = 'Friends Set: 5 packs of 18 cards, $99 with shipping included · Printed in the USA';
 }
@@ -1114,7 +1119,7 @@ function idb() { return new Promise((res, rej) => { const r = indexedDB.open('fo
 async function saveP() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ type: P.type, pets: P.pets, gift: P.gift }, 'pack'); } catch {} }
 async function loadP() { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('pack'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
 function syncFields() { [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => { $('f-' + k).value = S[k] ?? ''; }); }
-function startPack(type) {
+function startPack(type) { fr('PackStarted', { set5: SET5 }, true, true);
   P.type = SET5 ? 'trade18' : type; S.mode = 'pack';
   if (S.photo1 && S.photo1.startsWith('data:') && !P.pets.some(p => p.photo1 === S.photo1)) P.pets.push(petOf(S));
   saveP(); S.step = 5; show();
