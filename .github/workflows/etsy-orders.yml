@@ -1,9 +1,13 @@
 name: Etsy orders to printer
-# Every 15 minutes: build decks for new Etsy orders and send tracking back to Etsy. See tools/etsy_sync.mjs.
+# Every 15 minutes: build decks for Etsy orders the buyer has OK'd and send tracking back to Etsy. See tools/etsy_sync.mjs.
 on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Etsy order numbers to print without the buyer's check page (only when the buyer said yes in Etsy messages)"
+        required: false
 concurrency:
   group: etsy-orders
   cancel-in-progress: false
@@ -21,3 +25,4 @@ jobs:
         env:
           ETSY_SYNC_KEY: ${{ secrets.ETSY_SYNC_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RELEASE: ${{ inputs.release }}

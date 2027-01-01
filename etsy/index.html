@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check your Etsy order | Forever Roster</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Bought our pet trading cards on Etsy? See your cards, fix anything, and tell us to print.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1B2A41;--paper:#F7F5F0;--muted:#4A5568;--line:#DDD5C3;--blue:#1F4E8C;--gold:#D9A93B}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;font-size:30px}
+p{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{background:var(--ink);color:#fff}.bar div{max-width:760px;margin:auto;padding:14px 20px;font:400 19px 'Alfa Slab One',serif;display:flex;justify-content:space-between;align-items:center;gap:12px}.bar span{font:600 14px Inter,sans-serif;color:#C9D2DF}
+.pad{max-width:760px;margin:auto;padding:24px 20px 48px;display:grid;gap:18px}.narrow{max-width:480px}.mut{color:var(--muted)}
+.btn{min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:700;width:100%}.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}label.f small,.ours{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],textarea,select{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid #8F8775;border-radius:10px;background:#fff;font-size:16px;font-weight:400;resize:vertical}
+.err{color:#A3261C;font-weight:600}
+.live{position:sticky;top:0;z-index:2;background:#E9E3D5;border-bottom:1px solid var(--line)}.live>div{max-width:480px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center}
+.live canvas,.live .blank{width:150px;height:210px;border-radius:7px;flex:none;box-shadow:0 6px 16px rgba(27,42,65,.28)}
+.blank{display:grid;place-items:center;background:#fff;color:var(--muted);text-align:center;font-size:14px;padding:12px}
+.live .r{display:grid;gap:10px;flex:1}.mini{min-height:44px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:14px;padding:0 10px}
+.drop{display:grid;place-items:center;gap:2px;text-align:center;min-height:84px;padding:14px;border:2px dashed var(--blue);border-radius:12px;background:#fff;font-weight:700;color:var(--blue);cursor:pointer;position:relative}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.drop:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:3px 20px 8px}
+.chip{min-height:46px;padding:0 14px;border:1.5px solid #8F8775;border-radius:10px;background:#fff;font-weight:600;font-size:15px;flex:none}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #8F8775;flex:none}.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.lab{font-size:15px;margin-bottom:-10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 14px}.pet canvas,.add,.pet .blank{width:100%;aspect-ratio:280/392;border-radius:8px;display:grid}.pet canvas,.pet .blank{box-shadow:0 5px 14px rgba(27,42,65,.25)}
+.pet .b{display:flex;gap:6px;margin-top:8px}.pet .mini{flex:1;padding:0 4px}
+.who{display:grid;gap:4px;font-weight:700;font-size:14px;margin-top:10px}.who select{min-height:46px;padding:0 10px;font-weight:600}.need{font-size:14px;margin-top:8px}
+.add{place-items:center;border:2px dashed var(--blue);background:#fff;color:var(--blue);font-weight:700}
+.sure,.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+.sure label{display:flex;gap:12px;font-weight:600}.sure input{width:24px;height:24px;flex:none;accent-color:var(--blue)}.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.fins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.fins canvas{width:100%;aspect-ratio:280/392;border-radius:8px;box-shadow:0 5px 14px rgba(27,42,65,.25)}
+#cards{position:absolute;left:-9999px;top:0;width:800px;height:600px;border:0}
+</style></head><body>
+<main id="view"><div class="bar"><div>Forever Roster</div></div><div class="pad narrow"><p>Loading…</p></div></main>
+<noscript><p style="padding:20px">This page needs JavaScript. You can also send us your changes in Etsy messages.</p></noscript>
+<script type="module">
+import { LIMIT, fillCard, prefill, answers } from './order.mjs';
+// Cards are drawn by the shop page's own renderer (window.FR in /index.html), the same one that makes the print files.
+const API = window.FR_ETSY_API || 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-etsy', MAX = 18;
+const TPLS = [['old', '1909 Portrait'], ['wood', "'87 Woodgrain"], ['wild', "'90s Wild"], ['comic', 'Comic Hero'], ['gig', 'Headliner'], ['arcade', 'Arcade'], ['rookie', 'Rookie Starburst'], ['ribbon', 'Classic Ribbon'], ['retro', "Retro '70s"], ['prime', 'Prime Time']];
+const COLORS = [['#1F4E8C', 'Blue'], ['#B23A2E', 'Red'], ['#2F6B45', 'Green'], ['#5B3F8C', 'Purple'], ['#B5600F', 'Orange']];
+const view = document.getElementById('view'), $ = (i) => document.getElementById(i);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const photos = new Map(); // photo id -> blob link, or null when it can't be shown
+let step = 'find', pass = '', items = [], at = 0, pets = [], notes = [], cur = null, edit = -1, side = 'front', busy = false;
+
+const WRONG = { 'not-found': "We can't find that order. Check the 10-digit order number, and use the ZIP code it ships to.", 'slow-down': 'That order was tried too many times today. Please try again tomorrow, or message us on Etsy.', 'bad-photo': "That photo didn't save. Try a different one.", 'too-many': 'That is a lot of photos. Please message us on Etsy to add more.', 'already-done': 'This order was already sent to print. To change something, message us on Etsy right away.', unfinished: 'Every card needs a photo and a name.', 'too-big': 'That photo is too big. Try a smaller one.' };
+class Oops extends Error {}
+async function api(action, body) {
+  let r; try { r = await fetch(`${API}?action=buyer-${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(pass && { pass }) }) }); }
+  catch { throw new Oops("We couldn't connect. Check your internet and try again."); }
+  if (r.ok) return r;
+  const code = (await r.json().catch(() => ({}))).error;
+  if (code === 'signed-out') { pass = ''; step = 'find'; draw(); throw new Oops('Please enter your order number again. Your saved cards are still here.'); }
+  throw new Oops(WRONG[code] || 'Something went wrong on our side. Please try again in a minute, or message us on Etsy.');
+}
+
+let renderer;
+function cards() {
+  return renderer ||= new Promise((res, rej) => {
+    const f = document.createElement('iframe'); f.id = 'cards'; f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.src = '/';
+    f.onload = () => (f.contentWindow.FR ? res(f.contentWindow.FR) : rej(new Error('no renderer'))); document.body.append(f);
+  });
+}
+async function paint(el, p, which) {
+  const k = (el._k = (el._k || 0) + 1);
+  try {
+    const cv = await (await cards()).preview({ ...p, name: p.name || 'Name?', photo1: photos.get(p.photo1) || '', photo2: photos.get(p.photo2) || '', fur: '#C8873A', ear: '#7A4A22', artBg: '#CFE0EE', artBg2: '#E4EEF6' }, which, 2);
+    if (el._k !== k) return; el.width = cv.width; el.height = cv.height; el.getContext('2d').drawImage(cv, 0, 0);
+  } catch (e) { console.error(e); }
+}
+const opens = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = src; });
+async function loadPhoto(id) {
+  if (!id || photos.has(id)) return;
+  photos.set(id, null);
+  try { const src = URL.createObjectURL(await (await api('photo', { id })).blob()); if (await opens(src)) photos.set(id, src); } catch (e) { console.error(e); }
+}
+const ready = (p) => p.name.trim() && photos.get(p.photo1);
+
+const bar = (t) => `<div class="bar"><div>Forever Roster<span>${t}</span></div></div>`;
+const err = '<p class="err" id="err" role="alert" hidden></p>';
+const ours = (k) => (cur.auto.includes(k) ? ` <span class="ours" data-o="${k}">our idea, change it if you like</span>` : '');
+const inp = (k, l, hint) => `<label class="f" for="f-${k}"><span>${l}${ours(k)}</span><input type="text" id="f-${k}" data-k="${k}" maxlength="${LIMIT[k]}" autocomplete="off">${hint ? `<small>${hint}</small>` : ''}</label>`;
+const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+
+const V = {
+  find: () => `${bar('Etsy orders')}<div class="pad narrow"><h1>See your cards</h1><p class="mut">You've already paid on Etsy. We have your photos and details, so this is a quick check before we print.</p>
+<form id="find" class="pad" style="padding:0" novalidate><label class="f" for="ord"><span>Etsy order number</span><input type="text" id="ord" inputmode="numeric" autocomplete="off" maxlength="16"><small>It's on your Etsy receipt and in your confirmation email.</small></label>
+<label class="f" for="zip"><span>Shipping ZIP code</span><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"><small>The ZIP your order ships to, so nobody else can open it.</small></label>${err}
+<button class="btn go" id="findb">Show my cards</button></form></div>`,
+  wait: () => `${bar('Etsy orders')}<div class="pad narrow"><h1>Drawing your cards</h1><p role="status">This takes a few seconds.</p></div>`,
+  pack: () => {
+    const n = pets.length, it = items[at], a = answers(it), size = a.product === 'trade36' ? 36 : 18, packs = a.packs * (it.quantity || 1);
+    return `${bar(items.length > 1 ? `Item ${at + 1} of ${items.length}` : `${n} pet${n === 1 ? '' : 's'}`)}<div class="pad"><h1>${n ? 'Here are your cards' : 'Add your first pet'}</h1>
+<p class="mut">${n ? `We made these from what you typed on Etsy and wrote anything you left blank. ${n > 1 ? 'Check that each name goes with its photo.' : 'Change anything you like.'}` : 'We need a photo and a name for each pet.'} ${packs > 1 ? `You ordered ${packs} matching packs with ${size} cards in each.` : `Your pack has ${size} cards.`}${n ? (n < size ? ' Cards repeat to fill each pack.' : '') : ''}</p>
+${notes.length ? `<div class="note"><b>You also wrote this on Etsy</b><p>${esc(notes.join('\n'))}</p><p class="mut">We couldn't tell which pet it belongs to. Tap Edit to add it to the right card.</p></div>` : ''}
+<div class="grid">${pets.map((p, i) => `<div class="pet">${photos.get(p.photo1) ? `<canvas data-p="${i}" role="img" aria-label="${esc(p.name || 'Unnamed pet')}, card front"></canvas>` : '<div class="blank">This card needs a photo</div>'}
+${n > 1 ? `<label class="who" for="who${i}">Who is this?<select id="who${i}" data-who="${i}">${pets.map((q, z) => `<option value="${z}"${z === i ? ' selected' : ''}>${esc(q.name || `Pet ${z + 1}, no name yet`)}</option>`).join('')}</select></label>` : ''}
+${ready(p) ? '' : `<p class="need err">${photos.get(p.photo1) ? 'Needs a name' : 'Needs a photo'}</p>`}
+<div class="b"><button class="mini" data-e="${i}" aria-label="Edit ${esc(p.name || `pet ${i + 1}`)}">Edit</button><button class="mini" data-x="${i}" aria-label="Remove ${esc(p.name || `pet ${i + 1}`)}">Remove</button></div></div>`).join('')}${n < MAX ? '<button class="add" data-a="new">+ Add a pet</button>' : ''}</div>
+${n ? `<div class="sure"><label><input type="checkbox" id="ok"> Names, photos and spelling look right. Print them like this.</label>${err}<button class="btn go" data-a="done" id="doneb" disabled>Done, make my cards</button><p class="mut">You can't change them after this.</p></div>` : err}</div>`;
+  },
+  pet: () => `${bar(edit < 0 ? 'New pet' : `Pet ${edit + 1}`)}<div class="live"><div><div id="lv"></div><div class="r"><b>${side === 'front' ? 'Front' : 'Back'} of the card</b><button class="mini" data-a="flip">Flip card</button><span class="mut" style="font-size:14px">It changes as you type.</span></div></div></div>
+<div class="pad narrow"><label class="drop">${photos.get(cur.photo1) ? 'Change photo' : 'Add a photo'}<small class="mut" style="font-weight:400">A clear shot with their face showing</small><input type="file" accept="image/*" id="ph" aria-label="Pet photo"></label>
+${inp('name', "Pet's name")}
+<div class="seg"><button class="chip" data-m="0" aria-pressed="${!cur.memorial}">Still with us</button><button class="chip" data-m="1" aria-pressed="${cur.memorial}">In loving memory</button></div>
+${inp('years', 'Years', 'Like 2016 – present')}${inp('breed', 'Breed')}${inp('nickname', 'Nickname')}${inp('position', 'Position', 'Their job on the team')}
+<label class="f" for="f-superpower"><span>Superpower${ours('superpower')}</span><textarea id="f-superpower" data-k="superpower" rows="2" maxlength="${LIMIT.superpower}"></textarea></label>
+${inp('toy', 'Favorite toy')}${inp('snack', 'Favorite snack')}${inp('tagline', 'Tagline')}
+<div class="three">${[['number', 'Jersey #'], ['naps', 'Naps'], ['zoomies', 'Zoomies']].map(([k, l]) => `<label class="f" for="f-${k}"><span>${l}</span><input type="text" id="f-${k}" data-k="${k}" maxlength="${LIMIT[k]}" autocomplete="off"></label>`).join('')}</div>
+<b class="lab">Card style</b><div class="chips">${TPLS.map(([v, l]) => `<button class="chip" data-tpl="${v}" aria-pressed="${cur.tpl === v}">${l}</button>`).join('')}</div>
+<b class="lab">Team color</b><div style="display:flex;gap:14px;flex-wrap:wrap">${COLORS.map(([v, l]) => `<button class="sw" data-c="${v}" aria-label="${l}" aria-pressed="${cur.team === v}" style="background:${v}"></button>`).join('')}</div>
+${err}<button class="btn go" data-a="save">Save this pet</button><button class="btn" data-a="cancel">Back without saving</button></div>`,
+  done: () => { const names = pets.map((p) => p.name).filter(Boolean), more = items.some((x) => !x.done);
+    return `${bar('All set')}<div class="pad"><h1>${names.length ? `${esc(list(names))} made the roster` : 'Your cards are on their way to print'}</h1><p>${more ? 'There is one more item in your order to check.' : "Your cards go to the printer next. There's nothing else to pay, and Etsy will send your tracking number when they ship."}</p>
+<div class="fins">${pets.map((p, i) => `<canvas data-p="${i}" role="img" aria-label="${esc(p.name)}, card front"></canvas>`).join('')}</div>${more ? '<button class="btn go" data-a="next">Check the next item</button>' : '<p class="mut">Spotted a mistake? Message us on Etsy right away.</p>'}</div>`; },
+};
+function live() {
+  const b = $('lv'); if (!b) return;
+  if (!photos.get(cur.photo1)) { b.innerHTML = '<div class="blank">Your card shows up here once you add a photo</div>'; return; }
+  if (!b.querySelector('canvas')) b.innerHTML = '<canvas role="img" aria-label="Card preview"></canvas>';
+  paint(b.firstElementChild, cur, side);
+}
+function draw(keep) {
+  const y = scrollY, x = view.querySelector('.chips')?.scrollLeft || 0;
+  view.innerHTML = V[step]();
+  if (step === 'pet') { view.querySelectorAll('[data-k]').forEach((e) => { e.value = cur[e.dataset.k]; }); live(); }
+  view.querySelectorAll('canvas[data-p]').forEach((e) => paint(e, pets[e.dataset.p], 'front'));
+  scrollTo(0, keep ? y : 0); const c = view.querySelector('.chips'); if (keep && c) c.scrollLeft = x;
+}
+const fail = (e) => { const p = $('err'); if (!(e instanceof Oops)) console.error(e); if (!p) return; p.textContent = e instanceof Oops ? e.message : 'Something went wrong. Please try again.'; p.hidden = false; p.scrollIntoView({ block: 'center' }); };
+const save = (list, done = false) => api('save', { item: items[at].id, pets: list, done });
+// One thing at a time, with the button greyed out, so a double tap can't save twice.
+async function work(btn, say, fn) { if (busy) return; busy = true; const t = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = say; } try { await fn(); } catch (e) { fail(e); } finally { busy = false; if (btn?.isConnected) { btn.disabled = false; btn.textContent = t; } } }
+
+async function openItem() {
+  at = items.findIndex((x) => !x.done); const last = at < 0; if (last) at = 0;
+  const it = items[at]; step = 'wait'; draw();
+  if (it.pets.length) { pets = it.pets; notes = []; } else ({ pets, notes } = prefill(it, it.photos, COLORS));
+  await Promise.all([cards().catch(() => 0), ...pets.flatMap((p) => [loadPhoto(p.photo1), loadPhoto(p.photo2)])]);
+  step = last ? 'done' : 'pack'; draw();
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => { const k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.9)); };
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Oops("That photo didn't open. Try a JPG or PNG.")); }; i.src = u;
+  });
+}
+
+const act = {
+  flip() { side = side === 'front' ? 'back' : 'front'; draw(true); },
+  new() { edit = -1; side = 'front'; const style = answers(items[at]).style; cur = { ...fillCard({ memorial: answers(items[at]).memorial }, new Set(pets.map((p) => p.number))), nickname: '', tpl: style || TPLS[pets.length % TPLS.length][0], team: COLORS[pets.length % COLORS.length][0], photo1: '', photo2: '' }; step = 'pet'; draw(); },
+  cancel() { step = 'pack'; draw(); },
+  save: (b) => work(b, 'Saving…', async () => {
+    if (!photos.get(cur.photo1)) throw new Oops('Add a photo first.');
+    if (!cur.name.trim()) throw new Oops("Add your pet's name.");
+    const next = pets.slice(); if (edit < 0) next.push(cur); else next[edit] = cur;
+    await save(next); pets = next; step = 'pack'; draw();
+  }),
+  done: (b) => work(b, 'Sending…', async () => {
+    if (!pets.every(ready)) throw new Oops('Every card needs a photo and a name.');
+    await save(pets, true); items[at].done = true; step = 'done'; draw();
+  }),
+  next: () => openItem(),
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
+  if (d.a) act[d.a](b);
+  else if (d.m) { cur.memorial = d.m === '1'; if (cur.auto.includes('years')) cur.years = cur.memorial ? 'Forever' : 'Since forever'; if (cur.memorial) { const f = fillCard({ memorial: true }); for (const k of ['superpower', 'tagline']) if (cur.auto.includes(k)) cur[k] = f[k]; } draw(true); }
+  else if (d.tpl) { cur.tpl = d.tpl; draw(true); }
+  else if (d.c) { cur.team = d.c; draw(true); }
+  else if (d.e) { edit = +d.e; cur = structuredClone(pets[edit]); side = 'front'; step = 'pet'; draw(); }
+  else if (d.x) { const next = pets.toSpliced ? pets.toSpliced(+d.x, 1) : pets.filter((_, i) => i !== +d.x); work(b, 'Removing…', async () => { await save(next); pets = next; draw(true); }); }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); const order = $('ord').value.replace(/\D/g, ''), zip = $('zip').value.trim().slice(0, 5);
+  work($('findb'), 'Looking…', async () => {
+    if (!/^\d{8,12}$/.test(order) || !/^\d{5}$/.test(zip)) throw new Oops(WRONG['not-found']);
+    const r = await (await api('open', { order, zip })).json();
+    if (!r.items.length) throw new Oops(WRONG['not-found']);
+    pass = r.pass; items = r.items; await openItem();
+  });
+});
+let timer;
+view.addEventListener('input', (e) => {
+  const k = e.target.dataset.k; if (e.target.id === 'ok') $('doneb').disabled = !e.target.checked; if (!k) return;
+  cur[k] = e.target.value; cur.auto = cur.auto.filter((x) => x !== k); view.querySelector(`[data-o="${k}"]`)?.remove();
+  clearTimeout(timer); timer = setTimeout(live, 150);
+});
+view.addEventListener('change', (e) => {
+  const w = e.target.dataset.who;
+  // "Who is this?" keeps the photo where it is and trades everything else with the pet they picked.
+  if (w !== undefined) {
+    const i = +w, z = +e.target.value, a = pets[i], b = pets[z], next = pets.slice();
+    next[i] = { ...b, photo1: a.photo1, photo2: a.photo2 }; next[z] = { ...a, photo1: b.photo1, photo2: b.photo2 };
+    work(null, '', async () => { try { await save(next); pets = next; } finally { draw(true); } }); return;
+  }
+  const f = e.target.id === 'ph' && e.target.files[0]; if (!f) return;
+  const c = cur;
+  work(null, '', async () => {
+    const jpg = await shrink(f), { id } = await (await api('upload', { jpeg: jpg.split(',')[1] })).json();
+    photos.set(id, jpg); c.photo1 = id; c.photo2 = ''; if (cur === c && step === 'pet') draw(true);
+  });
+});
+cards().catch(() => 0); draw();
+</script></body></html>
