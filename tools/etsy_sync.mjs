@@ -39,13 +39,21 @@ const REMEMBER = { tagline: ['Always on the roster.', 'Loved every single day.',
 const STYLES = [[/1909|portrait/i, 'old'], [/woodgrain/i, 'wood'], [/90s|wild/i, 'wild'], [/comic/i, 'comic'], [/headliner/i, 'gig'], [/arcade/i, 'arcade'], [/rookie|starburst/i, 'rookie'], [/ribbon/i, 'ribbon'], [/70s|retro/i, 'retro'], [/prime/i, 'prime']];
 const MIX = ['comic', 'old', 'wood', 'arcade', 'gig', 'wild', 'ribbon', 'retro', 'rookie', 'prime'], MIX_REMEMBER = ['old', 'ribbon', 'gig'];
 
-// Pulls buyer answers out of the Etsy transaction: photo links and the free-text pet list.
+// The separate boxes on the listings, by title. Rewording a box's title there means updating this list.
+const BOXES = [['nickname', /nickname/i], ['breed', /breed/i], ['years', /years/i], ['faves', /superpower|favorite/i], ['name', /\bnames?\b/i]];
+const plain = (s) => String(s ?? '').replace(/&quot;|&#0?34;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
+
+// Pulls buyer answers out of the Etsy transaction: photo links and either the separate boxes (names, breeds, ...)
+// or the older single box that holds one line per pet.
 function answers(order) {
-  const photos = [], texts = [];
+  const photos = [], texts = [], boxes = {};
   for (const v of order.variations || []) {
-    const val = String(v.value ?? '');
+    const val = plain(v.value), title = plain(v.name);
     const urls = val.match(/https?:\/\/[^\s,]+/g);
-    if (urls) photos.push(...urls); else if (v.property_id === 54 || /pet|name|breed/i.test(String(v.name))) texts.push(val);
+    if (urls) { photos.push(...urls); continue; }
+    const oneBox = /name/i.test(title) && /breed/i.test(title);
+    const key = oneBox ? null : BOXES.find(([, re]) => re.test(title))?.[0];
+    if (key) boxes[key] = val; else if (v.property_id === 54 || /pet|name|breed/i.test(title)) texts.push(val);
   }
   const pack = (order.variations || []).find((v) => /pack/i.test(String(v.name)) && !/https?:/.test(String(v.value)));
   const label = String(pack?.value ?? order.title ?? ''), product = /36|double/i.test(label) ? 'trade36' : 'trade18';
@@ -53,7 +61,7 @@ function answers(order) {
   const packs = /\b(5|five)[ -]?packs?\b|set of (5|five)|friends set/i.test(label) ? 5 : 1;
   const chosen = String((order.variations || []).find((v) => /style/i.test(String(v.name)))?.value ?? '');
   const memorial = /memorial|remembrance|in memory/i.test(String(order.title ?? ''));
-  return { photos, text: texts.join('\n'), product, packs, style: STYLES.find(([re]) => re.test(chosen))?.[1] ?? null, memorial };
+  return { photos, text: texts.join('\n'), texts, boxes, product, packs, style: STYLES.find(([re]) => re.test(chosen))?.[1] ?? null, memorial };
 }
 
 // Rule-based reading of "Biscuit, beagle, The Biscuit, steals cheese  RIP 2009-2023", one pet per line.
@@ -65,6 +73,36 @@ function parseLines(text) {
     const parts = clean.split(/\s*[,|/]\s*|\s+[-–—]\s+|:\s+/).map((p) => p.trim()).filter(Boolean);
     return { name: parts[0] || '', breed: parts[1] || '', nickname: parts[2] || '', superpower: parts.slice(3).join(', '), memorial, years: ym ? `${ym[1]} – ${ym[2]}` : '' };
   });
+}
+
+// Reads the separate boxes into the same shape as parseLines. Every box is one line per pet, in photo order.
+// A box that can't be matched to the pets is held, so nobody gets another pet's details.
+function parseBoxes(boxes, photoCount) {
+  const split = (t, re) => String(t ?? '').split(re).map((l) => l.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
+  const fits = (a) => a.length === photoCount || a.length * 2 === photoCount;
+  let names = split(boxes.name, /\r?\n|;/);
+  if (!fits(names)) names = [split(boxes.name, /\r?\n|;|,/), split(boxes.name, /\r?\n|;|,|\s+&\s+|\s+and\s+/i)].find(fits) ?? names;
+  const pets = names.map((n) => parseLines(n)[0] ?? { name: '' });
+  const BLANK = /^(-+|–|—|n\/?a|none|skip|unknown|not sure|\?+)$/i, esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const key of ['breed', 'nickname', 'years', 'faves']) {
+    let rows = split(boxes[key], /\r?\n|;/);
+    if (!rows.length) continue;
+    const byName = pets.map((p) => p.name && rows.find((r) => new RegExp(`^${esc(p.name)}\\s*[:=–—-]\\s*\\S`, 'i').test(r)));
+    if (byName.filter(Boolean).length === rows.length) rows = byName.map((r, i) => (r ? r.slice(pets[i].name.length).replace(/^\s*[:=–—-]\s*/, '') : ''));
+    else if (pets.length === 1) rows = [rows.join(', ')];
+    else if (rows.length !== pets.length && key !== 'faves' && rows.length === 1 && split(rows[0], /,/).length === pets.length) rows = split(rows[0], /,/);
+    if (rows.length !== pets.length) throw new Error(`HELD: ${pets.length} pet(s) but ${rows.length} line(s) for ${key}; message the buyer`);
+    rows.forEach((r, i) => {
+      if (!r || BLANK.test(r)) return;
+      if (key === 'faves') {
+        const part = r.split(',').map((x) => x.trim()).filter(Boolean);
+        if (part.length >= 3) { pets[i].snack = part.pop(); pets[i].toy = part.pop(); }
+        const power = part.join(', '); if (!BLANK.test(power)) pets[i].superpower = power;
+        for (const k of ['toy', 'snack']) if (BLANK.test(pets[i][k] ?? '')) pets[i][k] = '';
+      } else pets[i][key] = key === 'years' ? r.replace(/\s*(?:-|–|—|\bto\b)\s*/, ' – ') : r;
+    });
+  }
+  return pets;
 }
 
 // Optional: Claude reads messy text and writes the blank stats in the same playful voice as the site.
@@ -90,8 +128,11 @@ const cap = (s) => String(s).replace(/(^|\s)\S/g, (m) => m.toUpperCase());
 const cut = (s, n) => String(s ?? '').trim().slice(0, n);
 
 async function buildPets(order, photoData, colors) {
-  const { text, style, memorial: remember } = answers(order);
-  const lines = parseLines(text), n = lines.length, got = photoData.length;
+  const { text: oneBox, texts, boxes, style, memorial: remember } = answers(order);
+  const got = photoData.length;
+  if (boxes.name && texts.length) throw new Error('HELD: an answer box was not recognized; check the box titles in tools/etsy_sync.mjs');
+  const lines = boxes.name ? parseBoxes(boxes, got) : parseLines(oneBox), n = lines.length;
+  const text = boxes.name ? lines.map((l) => ['name', 'breed', 'nickname', 'superpower', 'toy', 'snack', 'years'].filter((k) => l[k]).map((k) => `${k}: ${l[k]}`).join(', ') + (l.memorial ? ', RIP' : '')).join('\n') : oneBox;
   if (!n || lines.some((l) => !l.name)) throw new Error('HELD: no pet names; message the buyer');
   if (n > MAX_PETS || (got !== n && got !== n * 2)) throw new Error(`HELD: ${n} pet line(s) but ${got} photo(s); message the buyer`);
   const mix = remember ? MIX_REMEMBER : MIX;
@@ -108,7 +149,7 @@ async function buildPets(order, photoData, colors) {
     return {
       tpl: style || mix[i % mix.length], name, breed: cut(cap(l.breed || a.breed || 'Best friend'), 22), nickname: cut(l.nickname || a.nickname || `The ${name}`, 24),
       number, years: cut(l.years || a.years || (memorial ? 'Forever' : 'Since forever'), 20), position: cut(a.position || pick(FILL.position), 20),
-      toy: cut(a.toy || pick(FILL.toy), 22), snack: cut(a.snack || pick(FILL.snack), 22), tagline: cut(a.tagline || pick((memorial ? REMEMBER : FILL).tagline), 30),
+      toy: cut(l.toy || a.toy || pick(FILL.toy), 22), snack: cut(l.snack || a.snack || pick(FILL.snack), 22), tagline: cut(a.tagline || pick((memorial ? REMEMBER : FILL).tagline), 30),
       superpower: cut(l.superpower || a.superpower || pick(FILL.superpower), 70),
       naps: comma(num(1200, 9800)), zoomies: comma(num(150, 2900)), treats: '.' + num(950, 999),
       team: colors[i % colors.length][0], memorial, photo1, photo2,
@@ -200,5 +241,21 @@ async function main() {
 }
 
 // Self-test of the text reader: node tools/etsy_sync.mjs --test
-if (process.argv.includes('--test')) { console.log(JSON.stringify(parseLines('1. Biscuit, beagle, The Biscuit, steals cheese RIP 2009-2023\nLuna - shepherd mix\nMochi'), null, 1)); }
+if (process.argv.includes('--test')) {
+  const assert = (await import('node:assert')).strict, v = (name, value) => ({ property_id: 54, name, value });
+  const two = [v('One photo per pet', 'https://x/1, https://x/2'), v('Pet names', 'Biscuit\nLuna RIP 2009-2023')];
+  const build = (variations, n, title = 'Set of 5') => buildPets({ title, variations }, Array(n).fill('p'), [['red'], ['blue']]);
+  const faves = 'Superpower, favorite toy, favorite snack';
+  let p = await build([...two, v('Breeds', 'beagle\n-'), v('Nicknames', 'Luna: Moon Dog'), v(faves, 'Steals cheese, ball, ham\nHowls &amp; sings')], 2);
+  assert.deepEqual(p.map((x) => [x.name, x.breed, x.nickname, x.superpower, x.memorial]), [['Biscuit', 'Beagle', 'The Biscuit', 'Steals cheese', false], ['Luna', 'Best Friend', 'Moon Dog', 'Howls & sings', true]]);
+  assert.deepEqual([p[0].toy, p[0].snack, p[1].years], ['ball', 'ham', '2009 – 2023']);
+  p = await build([v('Pet names', 'Bing, Mochi and Frank')], 3); assert.deepEqual(p.map((x) => x.name), ['Bing', 'Mochi', 'Frank']);
+  p = await build([v('Pet names', 'Luna'), v('Years', '2009 to 2023'), v(faves, 'Naps\nduck\nham')], 1, 'Pet Memorial');
+  assert.deepEqual([p[0].years, p[0].superpower, p[0].toy, p[0].snack, p[0].memorial], ['2009 – 2023', 'Naps', 'duck', 'ham', true]);
+  p = await build([v('Each pet: name, breed, nickname, superpower', 'Biscuit, beagle, The B, steals cheese\nMochi')], 2); assert.deepEqual([p[0].breed, p[0].nickname, p[1].name], ['Beagle', 'The B', 'Mochi']);
+  await assert.rejects(build([v('Pet names', 'A\nB\nC'), v('Breeds', 'pug\nlab')], 3), /HELD/);
+  await assert.rejects(build([...two], 3), /HELD/);
+  await assert.rejects(build([...two, v('Mystery box', 'hm')], 2), /HELD/);
+  console.log('reader tests passed');
+}
 else main().catch((e) => { console.error(e.message); process.exit(1); });
