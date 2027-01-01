@@ -2,108 +2,27 @@
 // Forever Roster: turns new Etsy orders into print-ready decks, hands-off.
 // Runs on a schedule in GitHub Actions (.github/workflows/etsy-orders.yml):
 //   1. asks fr-etsy for paid Etsy orders not printed yet
-//   2. reads the buyer's photos (one per pet, or front + back per pet) and text (one line per pet)
-//      An order whose photos and pet lines don't match up is held, never printed on a guess.
-//   3. fills any blank stats (with Claude if ANTHROPIC_API_KEY is set, otherwise from built-in fun lists)
+//   2. waits until the buyer has checked their cards on foreverrostercards.com/etsy/ and said go; then prints exactly those cards
+//   3. RELEASE=<Etsy order number> prints an order without the buyer's page, for a buyer who confirmed in Etsy messages:
+//      reads the photos and typed answers, and fills blank stats (with Claude if ANTHROPIC_API_KEY is set, otherwise from
+//      built-in fun lists). An order whose photos and pet lines don't match up is held, never printed on a guess.
 //   4. opens the live site headless and builds the deck PDF with the site's own renderer (window.FR.deckPdf)
 //   5. uploads deck.pdf + order.json like a site order, then records it as paid, so ShipStation sends it to SuperiorPOD
 //   6. sends tracking for shipped Etsy orders back to Etsy
 // Env: ETSY_SYNC_KEY (required), ANTHROPIC_API_KEY (optional), SITE (default https://foreverrostercards.com),
-//      DRY_RUN=1 to build decks into ./out without uploading or recording anything.
+//      RELEASE (optional, order numbers separated by commas), DRY_RUN=1 to build decks into ./out without uploading or recording anything.
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
+import { FILL, MIX, MIX_REMEMBER, REMEMBER, answers, cap, comma, cut, num, parseBoxes, parseLines, pick, prefill } from '../etsy/order.mjs';
 
 const BASE = 'https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1';
 const ETSY = `${BASE}/fr-etsy`, UPLOAD = `${BASE}/fr-upload`;
 const SITE = process.env.SITE || 'https://foreverrostercards.com';
 const KEY = process.env.ETSY_SYNC_KEY || '';
 const DRY = process.env.DRY_RUN === '1';
+const RELEASE = new Set(String(process.env.RELEASE || '').split(/[^\d]+/).filter(Boolean));
 const MAX_PETS = 10; // Etsy takes at most 10 photos per order line
 const auth = { authorization: `Bearer ${KEY}` };
-
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const num = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-const comma = (n) => n.toLocaleString('en-US');
-
-const FILL = {
-  position: ['Couch Captain', 'Head of Security', 'Snack Inspector', 'Mailman Heckler', 'Nap Coordinator', 'Zoomies Specialist', 'Lap Warmer', 'Treat Scout', 'Squirrel Patrol', 'Sunbeam Analyst'],
-  superpower: ['Can hear a cheese wrapper from three rooms away', 'Finds the treat drawer with eyes closed', 'Turns any lap into a bed in under a minute', 'Knows when you are leaving before you do', 'Wins every staring contest', 'Can fit into any box, no matter the size', 'Hears the fridge open from upstairs', 'Clears a room with one yawn'],
-  toy: ['Squeaky hedgehog', 'Tennis ball', 'Rope tug', 'Crinkle mouse', 'Stuffed duck', 'Bottle cap', 'Old sock', 'Feather wand'],
-  snack: ['String cheese', 'Peanut butter', 'Carrot sticks', 'Chicken jerky', 'Salmon bites', 'Apple slices', 'Whatever you are eating', 'Blueberries'],
-  tagline: ['Eat. Nap. Repeat.', 'Undefeated at naps.', 'Big plans today.', 'Professional best friend.', 'Here for the snacks.', 'Born to zoom.', 'Certified lap inspector.', 'Always on the roster.'],
-};
-
-const REMEMBER = { tagline: ['Always on the roster.', 'Loved every single day.', 'Forever part of the team.', 'Best friend, always.'] };
-
-// The "Card style" choice on the listing. Anything else (or "Mix") deals a different style to each pet.
-const STYLES = [[/1909|portrait/i, 'old'], [/woodgrain/i, 'wood'], [/90s|wild/i, 'wild'], [/comic/i, 'comic'], [/headliner/i, 'gig'], [/arcade/i, 'arcade'], [/rookie|starburst/i, 'rookie'], [/ribbon/i, 'ribbon'], [/70s|retro/i, 'retro'], [/prime/i, 'prime']];
-const MIX = ['comic', 'old', 'wood', 'arcade', 'gig', 'wild', 'ribbon', 'retro', 'rookie', 'prime'], MIX_REMEMBER = ['old', 'ribbon', 'gig'];
-
-// The separate boxes on the listings, by title. Rewording a box's title there means updating this list.
-const BOXES = [['nickname', /nickname/i], ['breed', /breed/i], ['years', /years/i], ['faves', /superpower|favorite/i], ['name', /\bnames?\b/i]];
-const plain = (s) => String(s ?? '').replace(/&quot;|&#0?34;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
-
-// Pulls buyer answers out of the Etsy transaction: photo links and either the separate boxes (names, breeds, ...)
-// or the older single box that holds one line per pet.
-function answers(order) {
-  const photos = [], texts = [], boxes = {};
-  for (const v of order.variations || []) {
-    const val = plain(v.value), title = plain(v.name);
-    const urls = val.match(/https?:\/\/[^\s,]+/g);
-    if (urls) { photos.push(...urls); continue; }
-    const oneBox = /name/i.test(title) && /breed/i.test(title);
-    const key = oneBox ? null : BOXES.find(([, re]) => re.test(title))?.[0];
-    if (key) boxes[key] = val; else if (v.property_id === 54 || /pet|name|breed/i.test(title)) texts.push(val);
-  }
-  const pack = (order.variations || []).find((v) => /pack/i.test(String(v.name)) && !/https?:/.test(String(v.value)));
-  const label = String(pack?.value ?? order.title ?? ''), product = /36|double/i.test(label) ? 'trade36' : 'trade18';
-  // The Friends Set is five identical 18-card packs sold as one item.
-  const packs = /\b(5|five)[ -]?packs?\b|set of (5|five)|friends set/i.test(label) ? 5 : 1;
-  const chosen = String((order.variations || []).find((v) => /style/i.test(String(v.name)))?.value ?? '');
-  const memorial = /memorial|remembrance|in memory/i.test(String(order.title ?? ''));
-  return { photos, text: texts.join('\n'), texts, boxes, product, packs, style: STYLES.find(([re]) => re.test(chosen))?.[1] ?? null, memorial };
-}
-
-// Rule-based reading of "Biscuit, beagle, The Biscuit, steals cheese  RIP 2009-2023", one pet per line.
-function parseLines(text) {
-  return String(text || '').split(/\r?\n|;/).map((l) => l.trim()).filter(Boolean).map((line) => {
-    const memorial = /\b(rip|r\.i\.p|rest in peace|passed|in memory|memorial|hall of fame)\b/i.test(line);
-    const ym = line.match(/(\d{4})\s*(?:-|–|—|to)\s*(\d{4})/);
-    const clean = line.replace(/\b(rip|r\.i\.p\.?|rest in peace|passed away|passed|in memory|memorial|hall of fame)\b/ig, '').replace(/(\d{4})\s*(?:-|–|—|to)\s*(\d{4})/, '').replace(/^\s*\d+[.)]\s*/, '');
-    const parts = clean.split(/\s*[,|/]\s*|\s+[-–—]\s+|:\s+/).map((p) => p.trim()).filter(Boolean);
-    return { name: parts[0] || '', breed: parts[1] || '', nickname: parts[2] || '', superpower: parts.slice(3).join(', '), memorial, years: ym ? `${ym[1]} – ${ym[2]}` : '' };
-  });
-}
-
-// Reads the separate boxes into the same shape as parseLines. Every box is one line per pet, in photo order.
-// A box that can't be matched to the pets is held, so nobody gets another pet's details.
-function parseBoxes(boxes, photoCount) {
-  const split = (t, re) => String(t ?? '').split(re).map((l) => l.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
-  const fits = (a) => a.length === photoCount || a.length * 2 === photoCount;
-  let names = split(boxes.name, /\r?\n|;/);
-  if (!fits(names)) names = [split(boxes.name, /\r?\n|;|,/), split(boxes.name, /\r?\n|;|,|\s+&\s+|\s+and\s+/i)].find(fits) ?? names;
-  const pets = names.map((n) => parseLines(n)[0] ?? { name: '' });
-  const BLANK = /^(-+|–|—|n\/?a|none|skip|unknown|not sure|\?+)$/i, esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  for (const key of ['breed', 'nickname', 'years', 'faves']) {
-    let rows = split(boxes[key], /\r?\n|;/);
-    if (!rows.length) continue;
-    const byName = pets.map((p) => p.name && rows.find((r) => new RegExp(`^${esc(p.name)}\\s*[:=–—-]\\s*\\S`, 'i').test(r)));
-    if (byName.filter(Boolean).length === rows.length) rows = byName.map((r, i) => (r ? r.slice(pets[i].name.length).replace(/^\s*[:=–—-]\s*/, '') : ''));
-    else if (pets.length === 1) rows = [rows.join(', ')];
-    else if (rows.length !== pets.length && key !== 'faves' && rows.length === 1 && split(rows[0], /,/).length === pets.length) rows = split(rows[0], /,/);
-    if (rows.length !== pets.length) throw new Error(`HELD: ${pets.length} pet(s) but ${rows.length} line(s) for ${key}; message the buyer`);
-    rows.forEach((r, i) => {
-      if (!r || BLANK.test(r)) return;
-      if (key === 'faves') {
-        const part = r.split(',').map((x) => x.trim()).filter(Boolean);
-        if (part.length >= 3) { pets[i].snack = part.pop(); pets[i].toy = part.pop(); }
-        const power = part.join(', '); if (!BLANK.test(power)) pets[i].superpower = power;
-        for (const k of ['toy', 'snack']) if (BLANK.test(pets[i][k] ?? '')) pets[i][k] = '';
-      } else pets[i][key] = key === 'years' ? r.replace(/\s*(?:-|–|—|\bto\b)\s*/, ' – ') : r;
-    });
-  }
-  return pets;
-}
 
 // Optional: Claude reads messy text and writes the blank stats in the same playful voice as the site.
 async function claudeFill(text, count) {
@@ -123,9 +42,6 @@ async function claudeFill(text, count) {
     return Array.isArray(arr) ? arr : null;
   } catch (e) { console.log('Claude fill skipped:', e.message); return null; }
 }
-
-const cap = (s) => String(s).replace(/(^|\s)\S/g, (m) => m.toUpperCase());
-const cut = (s, n) => String(s ?? '').trim().slice(0, n);
 
 async function buildPets(order, photoData, colors) {
   const { text: oneBox, texts, boxes, style, memorial: remember } = answers(order);
@@ -164,6 +80,22 @@ async function dataUrl(url) {
   return `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
 }
 
+// The cards the buyer said yes to, with their photos loaded. Nothing is reworded or filled in here.
+async function approvedPets(order) {
+  const out = [];
+  for (const p of order.approved) {
+    const load = async (u) => {
+      if (!u) return '';
+      if (u.url) return dataUrl(u.url);
+      const r = await fetch(`${ETSY}?action=upload&receipt=${order.receipt_id}&file=${u.file}`, { headers: auth });
+      if (!r.ok) throw new Error(`buyer photo ${r.status}`);
+      return `data:image/jpeg;base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+    };
+    out.push({ ...p, photo1: await load(p.photo1), photo2: await load(p.photo2) });
+  }
+  return out;
+}
+
 const newId = () => 'FR-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
 
 async function upload(id, file, body, type) {
@@ -187,9 +119,12 @@ async function main() {
     throw new Error(`pending ${res.status}: ${why}`);
   }
   const { orders } = await res.json();
-  console.log(`${orders.length} new Etsy order line(s)`);
+  const ready = orders.filter((o) => o.approved?.length || RELEASE.has(String(o.receipt_id)));
+  console.log(`${orders.length} new Etsy order line(s), ${ready.length} ready to print`);
+  // Shown in the run's summary so a waiting buyer gets a reminder (Etsy has no way to send one automatically).
+  for (const o of orders) if (!ready.includes(o)) console.log(`WAITING for the buyer: order ${o.receipt_id}, paid ${o.paid_at ? new Date(o.paid_at * 1000).toISOString().slice(0, 10) : 'date unknown'}, page ${o.opened ? 'opened' : 'not opened'}`);
 
-  if (orders.length) {
+  if (ready.length) {
     // The browser is only installed when there is something to build, so empty runs stay quick.
     if (process.env.CI) execSync('npx playwright install --with-deps chromium', { stdio: 'inherit' });
     const { chromium } = await import('playwright');
@@ -200,13 +135,20 @@ async function main() {
     if ((await page.evaluate(() => window.FR.printer())) !== 'spod') throw new Error('site is not rendering for SuperiorPOD');
     const colors = await page.evaluate(() => window.FR.COLORS);
 
-    for (const o of orders) {
+    for (const o of ready) {
       try {
         const { photos, product, packs } = answers(o);
-        if (!photos.length) { console.log(`receipt ${o.receipt_id}: no photos yet, skipping`); continue; }
-        const photoData = [];
-        for (const u of photos.slice(0, MAX_PETS * 2 + 1)) photoData.push(await dataUrl(u));
-        const pets = await buildPets(o, photoData, colors);
+        if (!o.approved?.length && !photos.length) { console.log(`receipt ${o.receipt_id}: no photos yet, skipping`); continue; }
+        let pets;
+        if (o.approved?.length) pets = await approvedPets(o);
+        else {
+          const photoData = [];
+          for (const u of photos.slice(0, MAX_PETS * 2 + 1)) photoData.push(await dataUrl(u));
+          pets = await buildPets(o, photoData, colors);
+        }
+        // A photo the browser can't read (an iPhone HEIC, say) would print as an empty frame, so hold the order instead.
+        const bad = await page.evaluate((list) => Promise.all(list.map((src) => new Promise((res) => { const i = new Image(); i.onload = () => res(false); i.onerror = () => res(true); i.src = src; }))), pets.flatMap((p) => [p.photo1, p.photo2].filter(Boolean)));
+        if (bad.some(Boolean)) throw new Error("HELD: a photo can't be read; ask the buyer for a JPG or PNG");
         const size = product === 'trade36' ? 36 : 18;
         const b64 = await page.evaluate(async ({ pets, size }) => {
           const blob = await window.FR.deckPdf(pets, size, () => {});
@@ -256,6 +198,17 @@ if (process.argv.includes('--test')) {
   await assert.rejects(build([v('Pet names', 'A\nB\nC'), v('Breeds', 'pug\nlab')], 3), /HELD/);
   await assert.rejects(build([...two], 3), /HELD/);
   await assert.rejects(build([...two, v('Mystery box', 'hm')], 2), /HELD/);
+  // The buyer's page never refuses an order: what doesn't line up comes back as a note.
+  const pre = (variations, photos, title = 'Set of 5') => prefill({ title, variations }, photos, [['red'], ['blue']]);
+  let q = pre([...two, v('Breeds', 'beagle\nlab\npug')], ['a', 'b', 'c']);
+  assert.deepEqual([q.pets.map((x) => [x.name, x.photo1]), q.notes], [[['Biscuit', 'a'], ['Luna', 'b'], ['', 'c']], ['beagle\nlab\npug']]);
+  q = pre([...two, v('Breeds', 'beagle\nlab')], ['a', 'b']);
+  assert.deepEqual([q.pets[0].breed, q.pets[1].breed, q.pets[1].memorial, q.pets[0].auto.includes('breed'), q.pets[0].auto.includes('snack')], ['Beagle', 'Lab', true, false, true]);
+  q = pre(two, ['a', 'b', 'c', 'd']); assert.deepEqual(q.pets.map((x) => x.photo1 + x.photo2), ['ab', 'cd']);
+  q = pre([v('Pet names', 'A\nB\nC')], ['a']); assert.deepEqual(q.pets.map((x) => x.photo1), ['a', '', '']);
+  q = pre([], []); assert.equal(q.pets.length, 0);
+  q = pre([v('Mystery box', 'hm'), v('Pet names', 'A')], ['a']); assert.deepEqual(q.notes, ['hm']);
+  q = pre([v('Pet names', 'A')], ['a'], 'Pet Memorial'); assert.equal(q.pets[0].memorial, true);
   console.log('reader tests passed');
 }
 else main().catch((e) => { console.error(e.message); process.exit(1); });
