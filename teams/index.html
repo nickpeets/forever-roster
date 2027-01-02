@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Card Packs for Youth Baseball | Forever Roster</title>
+<meta name="description" content="Trading card packs of your own youth baseball team. Every pack has the whole team in it, coaches too. Leave your email and we'll tell you when orders open.">
+<link rel="canonical" href="https://foreverrostercards.com/teams/">
+<meta property="og:title" content="Your whole team on trading cards">
+<meta property="og:description" content="Every kid takes home a pack with the whole team in it.">
+<meta property="og:image" content="https://foreverrostercards.com/img/teams/dev-front.jpg">
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F5F0;--ink:#1B2A41;--blue:#1F4E8C;--gold:#D9A93B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,44px);margin-bottom:18px}h2{font-size:22px;margin:32px 0 8px}
+p,ul,address{margin:0 0 14px;font-style:normal}ul{padding-left:22px}li+li{margin-top:6px}
+a{color:var(--blue)}a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--ink)}header .in,footer .in{max-width:1120px;margin:0 auto;padding:12px 24px}
+.logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:44px;font-family:'Alfa Slab One',serif;font-size:22px}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:40px 24px 48px}
+.btn{display:inline-block;margin-top:10px;padding:13px 24px;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;font-size:15px;text-decoration:none}
+footer{background:var(--ink);color:#D3DAE5;font-size:14px}footer .in{padding-block:24px}footer a{color:inherit;display:inline-block;padding:6px 0}
+.pic{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 22px}.price{font-family:'Alfa Slab One',serif;font-size:34px;margin:0}.price small{font:700 16px Inter,sans-serif}
+
+[hidden]{display:none!important}
+.row{display:flex;gap:14px;overflow-x:auto;margin:4px -24px 10px;padding:6px 24px 16px;scroll-snap-type:x proximity}
+.row img{width:190px;height:auto;flex:none;border-radius:10px;box-shadow:0 6px 16px rgba(27,42,65,.28);scroll-snap-align:center}
+.try{display:grid;gap:20px;margin:14px 0 8px}@media(min-width:600px){.try{grid-template-columns:230px 1fr;align-items:center}}
+.pack{--c:#89CFF0;--t:#17375E;width:210px;aspect-ratio:1/1.42;margin:0 auto;border-radius:6px;background:var(--c);color:var(--t);box-shadow:9px 7px 0 rgba(27,42,65,.85),0 14px 26px rgba(27,42,65,.35);text-align:center;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.pack i{display:block;width:100%;height:12px;background:var(--t);margin-top:16px;flex:none}
+.pack b{flex:none;font:400 34px/1.05 'Alfa Slab One',Georgia,serif;margin:12px 8px 4px;overflow-wrap:anywhere}
+.pack span{flex:none;font-weight:800;font-size:13px;letter-spacing:.14em}.pack img{flex:none;width:100px;height:auto;border-radius:4px;margin:10px 0;transform:rotate(-4deg);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+label{display:block;font-weight:700;margin:0 0 6px}input[type=text],input[type=email]{width:100%;min-height:50px;padding:10px 14px;border:2px solid #8390A3;border-radius:10px;background:#fff;color:var(--ink);font:17px Inter,sans-serif}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #8390A3;cursor:pointer;padding:0}.sw button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.box{background:#fff;border-radius:16px;padding:22px;margin:30px 0;box-shadow:0 2px 12px rgba(27,42,65,.1)}.box h2{margin-top:0}
+button.btn{border:0;min-height:52px;font:800 17px Inter,sans-serif;cursor:pointer;width:100%}.err{color:#A3261B;font-weight:700;margin:10px 0 0}.hp{position:absolute;left:-9999px}.small{font-size:15px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="logo" href="/"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D9A93B" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c-3 0-6 3.5-6 6.2 0 1.6 1.3 2.3 2.8 2.3 1.2 0 2-.6 3.2-.6s2 .6 3.2.6c1.5 0 2.8-.7 2.8-2.3C18 15.5 15 12 12 12z"/></svg>Forever Roster</a></div></header>
+<main>
+<h1>Your whole team on trading cards</h1>
+<p>Packs for youth baseball. Every kid takes home a pack with the whole team in it, and Coach and Mom can have cards too.</p>
+<div class="row" tabindex="0" role="group" aria-label="Sample cards">
+<img src="/img/teams/dev-front.jpg" width="520" height="727" alt="Sample card: Dev, pitcher, in a space video game style">
+<img src="/img/teams/coach-front.jpg" width="520" height="727" alt="Sample card: Coach Timmer, head coach, with a clipboard">
+<img src="/img/teams/eric-front.jpg" width="520" height="727" alt="Sample card: Eric, second base, next to a dinosaur">
+<img src="/img/teams/tim-front.jpg" width="520" height="727" alt="Sample card: Tim, outfielder, holding a bat">
+<img src="/img/teams/mom-front.jpg" width="520" height="727" alt="Sample card: Karen, team mom, with a plate of oranges">
+<img src="/img/teams/mom-back.jpg" width="520" height="727" alt="Back of Karen's card: 1,296 oranges cut, 84 carpools, 0 games late">
+</div>
+<p class="small">These are drawn samples. Your cards use your team's own photos.</p>
+<h2>See your team's pack</h2>
+<div class="try">
+<div class="pack" id="pack"><i></i><b id="pn">HOMERS</b><span>TEAM PACK</span><img src="/img/teams/dev-front.jpg" width="520" height="727" alt=""><span>UP TO 18 CARDS</span></div>
+<div><label for="team">Team name</label><input type="text" id="team" maxlength="16" placeholder="Homers" autocomplete="off">
+<p style="font-weight:700;margin:18px 0 8px" id="cl">Team color</p><div class="sw" id="sw" role="group" aria-labelledby="cl"></div></div>
+</div>
+<form class="box" id="f" novalidate>
+<h2>Want these for your team?</h2>
+<p>Orders aren't open yet. Leave your email and we'll tell you the day they are, with the price.</p>
+<label for="email">Your email</label><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="200" aria-describedby="err">
+<div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+<p class="err" id="err" role="alert" hidden></p>
+<button class="btn" id="go" type="submit">Tell me when orders open</button>
+<p class="small">For coaches and parents, 18 and over. We only use your email to tell you about team packs. See <a href="/privacy/">Privacy</a>.</p>
+</form>
+<div class="box" id="done" role="status" tabindex="-1" hidden><h2>You're on the list</h2><p style="margin:0">We'll email you when team packs open.</p></div>
+</main>
+<footer><div class="in"><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/shipping-returns/">Shipping &amp; Returns</a> · <a href="/privacy/">Privacy</a><br>Forever Roster is a business of Scholls Development LLC<br>4822 SW Scholls Ferry Rd, Portland, OR 97225 · <a href="mailto:foreverrostercards@gmail.com">foreverrostercards@gmail.com</a><br>© 2026 Scholls Development LLC</div></footer>
+<script>
+const API='https://jwlzgadfsnuqqswrrrzd.supabase.co/functions/v1/fr-teams',$=i=>document.getElementById(i);
+const C=[['Baby blue','#89CFF0','#17375E'],['Green','#2F6B45','#fff'],['Blue','#1F4E8C','#fff'],['Red','#B23A2E','#fff'],['Purple','#5B3F8C','#fff'],['Orange','#F08A3C','#17375E']];let color=C[0][0];
+C.forEach(([n,c,t],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{color=n;$('pack').style.setProperty('--c',c);$('pack').style.setProperty('--t',t);for(const o of $('sw').children)o.setAttribute('aria-pressed',o===b)};$('sw').append(b)});
+$('team').oninput=()=>{const n=($('team').value.trim()||'Homers').toUpperCase(),w=Math.max(...n.split(/\s+/).map(x=>x.length));$('pn').textContent=n;let z=Math.max(14,Math.min(34,250/w));do $('pn').style.fontSize=z--+'px';while(z>12&&$('pack').scrollHeight>$('pack').clientHeight)};
+const bad=m=>{$('err').textContent=m;$('err').hidden=false};
+$('f').onsubmit=async e=>{e.preventDefault();$('err').hidden=true;const email=$('email').value.trim();
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){bad('Please check your email address.');$('email').focus();return}
+$('go').disabled=true;$('go').textContent='Saving';
+try{const from=new URLSearchParams(location.search).get('from');const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,team:$('team').value.trim(),color,source:from,website:$('website').value})});if(!r.ok)throw 0;$('f').hidden=true;$('done').hidden=false;$('done').focus()}
+catch{bad("That didn't save. Please try again, or email foreverrostercards@gmail.com.");$('go').disabled=false;$('go').textContent='Tell me when orders open'}};
+</script>
+</body>
+</html>
