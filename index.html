@@ -145,6 +145,13 @@ footer{padding:20px 0}}
 .addprev .fridge .shape{transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.28)}.addprev .sheet .shape{width:94px;height:132px;outline:5px solid #fff;box-shadow:0 0 0 6px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.15)}.addprev .sheet .shape>div{transform:scale(.336)}
 .addpet{width:168px;height:235px;border:2px dashed #C3CEDB;border-radius:14px;background:#fff;font:inherit;font-weight:800;color:var(--blue);cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.flip{transition:transform .35s}.flipping{transform:rotateY(90deg)}}
+/* Friends Set visitors (the $99 ad): one photo, one name, done. */
+.set5 header nav,.set5 #dlFiles,.set5 #packAddons,.set5 #addPrev,.set5 .addons,.set5 #packBack,.set5 #heroTry,.set5 #v5>.eyebrow,.set5 #setNote,.set5 #vBuild .eyebrow,.set5 #v3>.eyebrow,.set5 .photohead,.set5.nophoto #vBuild aside,.set5.nophoto #next{display:none}
+.set5 #packRow .btn{flex:1}.set5 #v3 .row,.set5 #packRow{position:sticky;bottom:0;width:100%;flex-wrap:nowrap;padding:12px 0;background:var(--bg);z-index:2}.set5 #v3 .row .btn{flex:1}.set5 #approve{order:2}.set5 #who{margin-top:14px}.set5 #nameNote:not(:empty),.set5 #dlNote:not(:empty){color:#B23A2E;font-weight:700}
+#setMore{display:none}.set5 #setMore{display:block;margin-top:16px;border:1px solid var(--line,#D8D2C4);border-radius:12px;background:#fff;padding:0 14px}#setMore summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--blue)}#setMore summary::after{content:"+";margin-left:auto;font-size:22px}#setMore[open] summary::after{content:"\2013"}#setMore[open]{padding-bottom:16px}
+.pickbtn{display:none}.set5 #p1Drop .pickbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:18px}.set5 #p1Drop>b,.set5 #p1Drop>span:not(.pickbtn){display:none}.set5 #p1{position:absolute;opacity:0;width:1px;height:1px}.set5 #p1Drop{position:relative;border:0;padding:0;background:transparent}.set5 #p1Drop:focus-within .pickbtn{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width:820px){.set5home header nav{display:none}.set5home .hero{padding-block:14px 22px;gap:10px}.set5home .hero .eyebrow,.set5home #heroCard,.set5home #heroFlip{display:none}.set5home .hero h1{font-size:30px;line-height:1.12}.set5home #setPic{display:block}.set5home .hero .row{order:4;margin:0}.set5home .hero .lead{order:6}.set5home #setPrice{display:block;order:3}.set5home #heroSmall{order:5}}
+#setPic{display:none;width:100%;max-width:420px;aspect-ratio:10/7;object-fit:cover;border-radius:12px}#setPrice{display:none;font-weight:800;font-size:20px;margin:0}
 </style>
 </head>
 <body>
@@ -160,10 +167,11 @@ footer{padding:20px 0}}
 <h1 id="heroH1">Every good pet makes the Hall of Fame.</h1>
 <p class="lead mb">Upload a photo, add their stats, and get a boxed pack of cards to keep and trade.</p>
 <p class="lead dk">Make a trading card for every pet in your friend group, from the one asleep on the couch to the ones who made the Hall of Fame. Add each photo, nickname, superpower and favorite snack, watch the cards build live, and everyone gets a boxed pack to keep and trade.</p>
-<div class="row"><button class="btn primary" type="button" id="heroStart" data-pack="trade18">Start your pack</button><button class="btn" type="button" data-go="1">Try making a card</button></div>
+<div class="row"><button class="btn primary" type="button" id="heroStart" data-pack="trade18">Start your pack</button><button class="btn" type="button" id="heroTry" data-go="1">Try making a card</button></div>
+<p id="setPrice">$99 for all five, shipping included</p>
 <div class="small" id="heroSmall">18-card trade packs, $19 a pack · Printed in the USA</div>
 </div>
-<div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
+<div><div id="setPicBox"></div><div id="heroCard" class="flip"></div><button class="chip" type="button" id="heroFlip">See the back</button></div>
 </div>
 <div class="strip"><div class="wrap">
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/></svg>Thick, glossy cardstock</div>
@@ -212,19 +220,19 @@ footer{padding:20px 0}}
 <div>
 <div id="v1">
 <div class="eyebrow">Step 1 of 4</div>
-<h2 style="margin:6px 0 14px">Who's going on the card?</h2>
+<h2 id="v1Title" style="margin:6px 0 14px">Who's going on the card?</h2>
 <div class="row" id="who"></div>
-<p class="small">Memorial cards get a gold border, a Hall of Fame label, and "In loving memory" on the back.</p>
-<h3 style="font-size:24px;margin:18px 0 12px">Upload 1 or 2 photos</h3>
+<p class="small" id="whoNote">Memorial cards get a gold border, a Hall of Fame label, and "In loving memory" on the back.</p>
+<h3 class="photohead" style="font-size:24px;margin:18px 0 12px">Upload 1 or 2 photos</h3>
 <div class="grid2">
-<label class="drop"><b>Photo 1 · front</b><span>The big photo on the front.</span><input type="file" accept="image/*" id="p1"></label>
+<label class="drop" id="p1Drop"><b>Photo 1 · front</b><span>The big photo on the front.</span><span class="pickbtn">Choose a photo</span><input type="file" accept="image/*" id="p1"></label>
 <label class="drop"><b>Photo 2 · back (optional)</b><span>A favorite moment for the back.</span><input type="file" accept="image/*" id="p2"></label>
 </div>
 <p class="note"><b>Photo tips:</b> a clear, bright shot with their face and ears in view. Original phone photos work best, not screenshots.</p>
 </div>
 <div id="v2" hidden>
 <div class="eyebrow">Step 2 of 4</div>
-<h2 style="margin:6px 0 14px">Fill in their stats</h2>
+<h2 id="v2Title" style="margin:6px 0 14px">Fill in their stats</h2>
 <div class="grid3" id="fields"></div>
 <label class="f" style="margin-top:12px">Superpower<textarea id="f-superpower" rows="2" maxlength="90"></textarea></label>
 <div class="grid3" id="stats" style="margin-top:12px"></div>
@@ -232,6 +240,8 @@ footer{padding:20px 0}}
 <div class="row" id="tpls"></div>
 <div style="font-size:13px;font-weight:700;margin:14px 0 8px">Team color</div>
 <div class="row" id="colors"></div>
+<details id="setMore"><summary>Change the details we wrote</summary></details>
+<p class="small" id="nameNote" role="status"></p>
 </div>
 <div class="row"><button class="btn" type="button" id="back">Back</button><button class="btn primary" type="button" id="next">Next</button></div>
 </div>
@@ -244,7 +254,7 @@ footer{padding:20px 0}}
 <p style="margin:0;color:var(--muted);max-width:560px">This is how it will print. Nothing prints until you approve it.</p>
 <div class="roster" id="proof"></div>
 <p class="small" id="dlNote" role="status">Print files: 2.5 × 3.5 in with bleed, print resolution, front and back as PNG.</p>
-<div class="row" style="justify-content:center"><button class="btn" type="button" id="dlFiles">Download print files</button><button class="btn" type="button" data-go="2">Make changes</button><button class="btn primary" type="button" id="approve">Approve proof</button></div>
+<div class="row" style="justify-content:center"><button class="btn" type="button" id="dlFiles">Download print files</button><button class="btn" type="button" id="proofEdit" data-go="2">Make changes</button><button class="btn primary" type="button" id="approve">Approve proof</button></div>
 </div>
 
 <div id="v4" class="wrap" style="padding-block:40px 64px" hidden>
@@ -261,7 +271,7 @@ footer{padding:20px 0}}
 
 <div id="v5" class="wrap" style="padding-block:40px 64px" hidden>
 <div class="eyebrow">Your trade pack</div>
-<h2 style="font-size:38px;margin:6px 0 10px">Add every pet in your group</h2>
+<h2 id="v5Title" style="font-size:38px;margin:6px 0 10px">Add every pet in your group</h2>
 <p id="packLead" style="margin:0 0 16px;color:var(--muted);max-width:620px">Make a card for each friend&#39;s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.</p>
 <div class="row" id="packType"></div>
 <p class="small" id="setNote" hidden><b>Friends Set:</b> five boxed packs of 18 cards, $99 total, shipping included.</p>
@@ -272,7 +282,8 @@ footer{padding:20px 0}}
 <div class="addprev" id="addPrev"></div>
 <div class="giftbox" id="giftBox" hidden><label><input type="checkbox" id="giftOn"> Send this as a gift</label><div id="giftMore" hidden><img id="giftPrev" alt="Preview of the gift note card" style="float:right;width:96px;margin:8px 0 6px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)" hidden><textarea id="giftNote" maxlength="200" placeholder="Your note, e.g. Happy birthday, Sam! Love, Nick"></textarea><p class="small" id="giftHelp" style="margin:6px 0 0"></p></div></div>
 <p class="small" id="packNote" role="status"></p>
-<div class="row"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" data-go="4">Back</button></div>
+<div class="row" id="packRow"><button class="btn primary" type="button" id="packCheckout">Checkout</button><button class="btn" type="button" id="packBack" data-go="4">Back</button></div>
+<p class="small" id="setTrust" hidden>Secure checkout by Stripe. Made to order in the USA. Ships in about 1 to 2 weeks, plus time in the mail. Every pack is custom made, so all sales are final. If one arrives damaged or misprinted, we replace it.</p>
 </div>
 <div id="v6" class="wrap" style="padding-block:64px;text-align:center" hidden>
 <div class="eyebrow">Order received</div>
@@ -960,7 +971,11 @@ $('fields').innerHTML = F.map(([k, l]) => k === 'position'
 $('stats').innerHTML = [['naps','Career naps'],['zoomies','Zoomies'],['treats','Treat average']].map(([k, l]) => `<label class="f">${l}<input id="f-${k}" maxlength="7"></label>`).join('');
 [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => {
   const el = $('f-' + k); el.value = S[k];
-  el.addEventListener('input', () => { S[k] = el.value; drawLive(); tagWarn(); });
+  el.addEventListener('input', () => {
+    S[k] = el.value;
+    if (SET5 && S.auto) { S.auto = S.auto.filter(x => x !== k); if (k === 'name' && S.auto.includes('nickname')) { S.nickname = el.value.trim() ? `The ${el.value.trim()}`.slice(0, 26) : ''; $('f-nickname').value = S.nickname; } }
+    drawLive(); tagWarn();
+  });
 });
 const COLORS = [['#1F4E8C','Blue'],['#B23A2E','Red'],['#2F6B45','Green'],['#5B3F8C','Purple'],['#B5600F','Orange']];
 function drawChoices() {
@@ -985,6 +1000,7 @@ const LABELS = ['Home', '1 · Photos', '2 · Stats', '3 · Proof', '4 · Order']
 function show() {
   if (SET5 && S.step === 4) { S.step = 5; S.mode = 'pack'; } // set visitors skip the single-pack prices
   const n = S.step;
+  document.body.classList.toggle('set5home', SET5 && n === 0);
   $('nav').innerHTML = (S.mode === 'pack' ? [...LABELS.slice(0, 4), '4 · Pack'] : LABELS).map((l, i) => `<button type="button" class="pill" data-go="${S.mode === 'pack' && i === 4 ? 5 : i}"${i === n || (n === 5 && i === 4) ? ' aria-current="step"' : ''}>${l}</button>`).join('');
   $('v0').hidden = n !== 0; $('vBuild').hidden = !(n === 1 || n === 2);
   $('v1').hidden = n !== 1; $('v2').hidden = n !== 2; $('v3').hidden = n !== 3; $('v4').hidden = n !== 4; $('v5').hidden = n !== 5; $('v6').hidden = n !== 6;
@@ -1001,10 +1017,11 @@ document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) { S.step = +g.dataset.go; if (S.step === 0 || g.closest('#v0')) S.mode = 'single'; show(); return; }
   const tp = e.target.closest('[data-tpl]'); if (tp) { S.tpl = tp.dataset.tpl; drawChoices(); drawLive(); return; }
   const c = e.target.closest('[data-c]'); if (c) { S.team = c.dataset.c; drawChoices(); drawLive(); return; }
-  const m = e.target.closest('[data-m]'); if (m) { S.memorial = m.dataset.m === '1'; drawChoices(); drawLive(); }
+  const m = e.target.closest('[data-m]'); if (m) { S.memorial = m.dataset.m === '1'; if (SET5) setFill(['superpower','tagline','years']); drawChoices(); drawLive(); }
 });
-$('next').addEventListener('click', () => { S.step = Math.min(S.step + 1, 3); show(); });
-$('back').addEventListener('click', () => { S.step = S.mode === 'pack' && S.step === 1 ? 5 : Math.max(S.step - 1, 0); show(); });
+$('next').addEventListener('click', () => {
+  if (SET5 && S.step === 2 && !S.name.trim()) { $('nameNote').textContent = 'Add a name first.'; $('f-name').focus(); return; } S.step = Math.min(S.step + 1, 3); show(); });
+$('back').addEventListener('click', () => { S.step = SET5 && S.step === 1 && !P.pets.length ? 0 : S.mode === 'pack' && S.step === 1 ? 5 : Math.max(S.step - 1, 0); show(); });
 $('heroFlip').addEventListener('click', () => flip($('heroCard'), () => {
   S.heroSide = S.heroSide === 'front' ? 'back' : 'front';
   $('heroCard').innerHTML = card(S, S.heroSide);
@@ -1019,6 +1036,8 @@ $('liveFlip').addEventListener('click', () => flip($('live'), () => { S.liveSide
     // A new front photo replaces the sample pet's back photo too, unless the customer added their own.
     if (i === 0 && !String(S.photo2 || '').startsWith('data:')) S.photo2 = '';
     S.liveSide = i === 1 ? 'back' : 'front';
+    document.body.classList.toggle('nophoto', !S.photo1);
+    if (SET5 && i === 0 && S.step === 1) { setFill(); S.step = 2; show(); e.target.value = ''; return; }
     drawLive(); e.target.value = '';
   });
 }));
@@ -1047,14 +1066,36 @@ const PRINTERS = {
 // Friends Set: 5 trade packs for $99, shipping included. Offered to visitors who arrive on /?set=5 and remembered for that
 // tab, so they keep the price while they build. The price itself is set on the server (fr-checkout), never here.
 const Q = new URLSearchParams(location.search);
-let SET5 = Q.get('set') === '5';
+let SET5 = Q.get('set') === '5', SETFILL = null;
+// Writes the details a set visitor left alone. S.auto lists the ones that are ours, so their own words are never replaced.
+function setFill(only) {
+  if (!SETFILL || !S.auto) return;
+  const mine = Object.fromEntries(['breed','nickname','position','superpower','toy','snack','tagline','years','number','naps','zoomies','treats'].map(k => [k, S.auto.includes(k) && (!only || only.includes(k)) ? '' : S[k]]));
+  const c = SETFILL.fillCard({ ...mine, name: S.name, memorial: S.memorial });
+  S.auto.filter(k => !only || only.includes(k)).forEach(k => { S[k] = c[k]; });
+  if (![...$('f-position').options].some(o => o.value === S.position)) $('f-position').add(new Option(S.position, S.position));
+  syncFields();
+}
 try { if (SET5) sessionStorage.setItem('fr-set5', '1'); else SET5 = sessionStorage.getItem('fr-set5') === '1'; } catch {}
 if (SET5) {
   $('heroH1').textContent = 'Turn your friends’ pets into trading cards.';
   document.querySelectorAll('.hero .lead').forEach(p => { p.textContent = 'Make a card for every pet in the group. Five friends each get a boxed pack with everyone’s pets, ready to trade.'; });
   $('heroStart').textContent = 'Start your set';
+  $('setPicBox').innerHTML = '<img id="setPic" src="/img/friends-set.jpg" alt="Five packs of custom pet trading cards, each with a different pet on top">';
+  document.body.classList.add('set5');
   document.querySelector('#v5 [data-go="4"]').dataset.go = '0';
-  $('heroSmall').textContent = 'Friends Set: 5 packs of 18 cards, $99 with shipping included · Printed in the USA';
+  // One photo, then one name. Everything else is written for them and tucked under "Change the details we wrote".
+  const more = $('setMore'), box = document.createElement('div'); box.className = 'grid3'; more.append(box);
+  [...$('fields').children].slice(1).forEach(x => box.append(x));
+  more.append($('f-superpower').closest('label'), $('stats'), $('colors').previousElementSibling, $('colors'), $('p2').closest('label'));
+  $('fields').after($('who'), $('whoNote'));
+  $('fields').style.display = 'block';
+  $('v2Title').textContent = 'What’s their name?';
+  $('v5Title').textContent = 'Your five packs';
+  $('packCheckout').textContent = 'Checkout · $99';
+  $('setTrust').hidden = false; $('dlNote').textContent = ''; $('proofEdit').textContent = 'Edit';
+  import('/etsy/order.mjs').then(m => { SETFILL = m; }).catch(() => {});
+  $('heroSmall').textContent = 'Free to design. You see your cards before you pay. 5 packs of 18 cards, $99 with shipping included, printed in the USA.';
 }
 const PR = PRINTERS[new URLSearchParams(location.search).get('printer')] || PRINTERS[CONFIG.printer] || PRINTERS.tgc;
 document.addEventListener('click', (e) => {
@@ -1114,23 +1155,33 @@ function idb() { return new Promise((res, rej) => { const r = indexedDB.open('fo
 async function saveP() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ type: P.type, pets: P.pets, gift: P.gift }, 'pack'); } catch {} }
 async function loadP() { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('pack'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
 function syncFields() { [...F.map(f => f[0]), 'superpower', 'naps', 'zoomies', 'treats'].forEach((k) => { $('f-' + k).value = S[k] ?? ''; }); }
-function startPack(type) {
+function startPack(type) { fr('PackStarted', { set5: SET5 }, true, true);
   P.type = SET5 ? 'trade18' : type; S.mode = 'pack';
   if (S.photo1 && S.photo1.startsWith('data:') && !P.pets.some(p => p.photo1 === S.photo1)) P.pets.push(petOf(S));
+  if (SET5 && !P.pets.length) { editPet(-1); return; } // straight to the first photo
   saveP(); S.step = 5; show();
 }
 function editPet(i) {
   if (i < 0 && P.pets.length >= MAXP) { $('packNote').textContent = 'A pack holds up to 18 different pets.'; return; }
   Object.assign(S, i >= 0 ? P.pets[i] : { ...BLANK, team: COLORS[P.pets.length % COLORS.length][0] });
+  if (SET5) {
+    S.auto = i >= 0 ? [] : ['breed','nickname','position','superpower','toy','snack','tagline','years','number','naps','zoomies','treats'];
+    if (i < 0) S.tpl = ['comic','old','wood','arcade','gig','wild','ribbon','retro','rookie','prime'][P.pets.length % 10];
+    $('v1Title').textContent = P.pets.length ? 'Add the next pet' : 'Start with any pet';
+    $('setMore').open = false; $('nameNote').textContent = '';
+    document.body.classList.toggle('nophoto', !S.photo1);
+    if (![...$('f-position').options].some(o => o.value === S.position)) $('f-position').add(new Option(S.position, S.position));
+    S.editing = i; S.mode = 'pack'; S.liveSide = 'front'; syncFields(); S.step = S.photo1 ? 2 : 1; show(); return;
+  }
   S.editing = i; S.mode = 'pack'; S.liveSide = 'front'; syncFields(); S.step = 1; show();
 }
 function drawPack() {
   const n = P.pets.length, size = P.type === 'trade36' ? 36 : 18;
   $('setNote').hidden = !SET5; $('packType').hidden = SET5;
-  $('packLead').textContent = SET5 ? 'Make a card for each friend’s pet, up to 18. All five packs get one of each card, and they arrive together in one box.' : 'Make a card for each friend\'s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.';
+  $('packLead').textContent = SET5 ? 'Add more pets, up to 18, or order with the ones you have. Cards repeat to fill each pack, and all five packs are the same.' : 'Make a card for each friend\'s pet. Every pack gets one of each card. You choose how many packs on the checkout page, one per friend.';
   $('packType').innerHTML = [['trade18', 'Trade Pack · 18 cards · $19'], ['trade36', 'Double Pack · 36 cards · $29']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${P.type === v}" data-ptype="${v}">${l}</button>`).join('');
   $('packCount').textContent = `${n} of ${MAXP} pets`;
-  $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div><div class="row addons"><button type="button" class="chip" aria-pressed="${!!c.magnet}" data-addon="${i}:magnet">${c.magnet ? '✓ ' : '+ '}Magnet $${ADDON.magnet.price}</button><button type="button" class="chip" aria-pressed="${!!c.sticker}" data-addon="${i}:sticker">${c.sticker ? '✓ ' : '+ '}Sticker $${ADDON.sticker.price}</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">+ Add a pet</button></div>` : '');
+  $('packGrid').innerHTML = P.pets.map((c, i) => `<div class="pcard"><div class="mini">${card(c, 'front')}</div><div class="row"><button type="button" class="chip" data-edit="${i}">Edit</button><button type="button" class="chip" data-rm="${i}">Remove</button></div><div class="row addons"><button type="button" class="chip" aria-pressed="${!!c.magnet}" data-addon="${i}:magnet">${c.magnet ? '✓ ' : '+ '}Magnet $${ADDON.magnet.price}</button><button type="button" class="chip" aria-pressed="${!!c.sticker}" data-addon="${i}:sticker">${c.sticker ? '✓ ' : '+ '}Sticker $${ADDON.sticker.price}</button></div></div>`).join('') + (n < MAXP ? `<div class="pcard"><button type="button" class="addpet" id="addPet">${SET5 && P.pets.length ? "+ Add another pet" : "+ Add a pet"}</button></div>` : '');
   const ad = addonsOf(P.pets);
   // Shows what each add-on looks like, using a pet that has it (or the first pet).
   const pick = (k) => P.pets.find(c => c[k]) || P.pets[0];
